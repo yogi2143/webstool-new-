@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Caption Generator | Tooliix</title>
+    <meta name="description" content="Generate perfect Instagram captions for travel, gym, selfies, and more instantly.">
+    <meta name="keywords" content="instagram caption generator, ig captions, selfie captions, travel captions, gym captions">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Instagram Caption Generator</h1>
+            <p class="text-textSecondary">Find the perfect words for your next Instagram post.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-10">
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+                <button class="cat-btn active bg-primary text-white border-primary px-4 py-3 rounded-xl border transition font-medium" data-cat="travel">
+                    <i class="fa-solid fa-plane-departure mb-1 block text-xl"></i> Travel
+                </button>
+                <button class="cat-btn bg-background text-textSecondary border-borderLight hover:border-primary hover:text-primary px-4 py-3 rounded-xl border transition font-medium" data-cat="gym">
+                    <i class="fa-solid fa-dumbbell mb-1 block text-xl"></i> Gym
+                </button>
+                <button class="cat-btn bg-background text-textSecondary border-borderLight hover:border-primary hover:text-primary px-4 py-3 rounded-xl border transition font-medium" data-cat="selfie">
+                    <i class="fa-solid fa-camera mb-1 block text-xl"></i> Selfie
+                </button>
+                <button class="cat-btn bg-background text-textSecondary border-borderLight hover:border-primary hover:text-primary px-4 py-3 rounded-xl border transition font-medium" data-cat="attitude">
+                    <i class="fa-solid fa-fire mb-1 block text-xl"></i> Attitude
+                </button>
+                <button class="cat-btn bg-background text-textSecondary border-borderLight hover:border-primary hover:text-primary px-4 py-3 rounded-xl border transition font-medium" data-cat="business">
+                    <i class="fa-solid fa-briefcase mb-1 block text-xl"></i> Business
+                </button>
+                <button class="cat-btn bg-background text-textSecondary border-borderLight hover:border-primary hover:text-primary px-4 py-3 rounded-xl border transition font-medium" data-cat="fashion">
+                    <i class="fa-solid fa-shirt mb-1 block text-xl"></i> Fashion
+                </button>
+            </div>
+
+            <div class="relative mb-6 group">
+                <div id="caption-output" class="w-full min-h-[150px] bg-background border border-borderLight rounded-xl p-8 text-xl font-medium text-center flex items-center justify-center transition-all">
+                    Life is short and the world is wide. 🌍✈️
+                </div>
+            </div>
+
+            <div class="flex gap-4 max-w-md mx-auto">
+                <button id="btn-shuffle" class="flex-1 bg-background border border-borderLight hover:border-primary hover:text-primary text-white font-medium py-4 px-6 rounded-xl transition-colors flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-shuffle"></i> Shuffle
+                </button>
+                <button id="btn-copy" class="flex-1 bg-primary hover:bg-blue-600 text-white font-medium py-4 px-6 rounded-xl transition-colors glowing-btn flex justify-center items-center gap-2">
+                    <i class="fa-regular fa-copy"></i> Copy
+                </button>
+            </div>
+
+        </div>
+
+        <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const captions = {
+            travel: [
+                "Life is short and the world is wide. 🌍✈️",
+                "Wander often, wonder always. ✨🗺️",
+                "Catching flights, not feelings. ✈️😎",
+                "Work, Travel, Save, Repeat. 💼✈️",
+                "Collect moments, not things. 📸❤️",
+                "Out of Office. 🌴🍹",
+                "Adventure is worthwhile in itself. ⛰️🧗‍♂️",
+                "Take only pictures, leave only footprints. 👣🌲",
+                "Let the sea set you free. 🌊🏄‍♀️",
+                "Finding paradise wherever I go. 🏝️☀️"
+            ],
+            gym: [
+                "Sore today, strong tomorrow. 💪😤",
+                "Sweat is just fat crying. 💦🔥",
+                "Train like a beast, look like a beauty. 🏋️‍♀️✨",
+                "No excuses. Just results. 🚫📈",
+                "Hustle for that muscle. 💯💪",
+                "Push yourself, because no one else is going to do it for you. 🏃‍♂️🔥",
+                "Excuses don't burn calories. 🙅‍♂️🔥",
+                "Making gains and taking names. 📝💪",
+                "Be stronger than your excuses. 🏋️‍♂️💯",
+                "Eat clean, train dirty. 🥗🏋️"
+            ],
+            selfie: [
+                "Confidence level: Selfie with no filter. 💁‍♀️✨",
+                "I woke up like this. 😴📸",
+                "Being happy never goes out of style. 😊👗",
+                "Just because you're awake doesn't mean you should stop dreaming. 💭✨",
+                "Smile big, laugh often. 😄❤️",
+                "Some days you just have to create your own sunshine. ☀️🌻",
+                "Less perfection, more authenticity. ✌️💯",
+                "Living my best life. 🥂🌟",
+                "Sweeter than honey. 🍯💛",
+                "Self-love is the best love. ❤️🥰"
+            ],
+            attitude: [
+                "I'm not bossy, I'm the boss. 👑💼",
+                "My attitude is based on how you treat me. 🤷‍♂️💯",
+                "I don't need your approval, darling. 💅✨",
+                "Silent but deadly. 🤫🔥",
+                "They told me I couldn't, so I did. 📈💯",
+                "Catch flights, not feelings. ✈️🚫❤️",
+                "Too glam to give a damn. ✨💁‍♀️",
+                "I'm not a second option, you either choose me or lose me. ✌️😎",
+                "Throw me to the wolves and I'll return leading the pack. 🐺👑",
+                "I am the storm. ⚡🌪️"
+            ],
+            business: [
+                "Dream big, work hard, stay focused. 💼🚀",
+                "Success is not a destination, it's a journey. 📈🛤️",
+                "Hustle in silence, let your success make the noise. 🤫💥",
+                "Building an empire. 👑🏢",
+                "Your network is your net worth. 🤝💰",
+                "Focus on the goal, not the obstacle. 🎯👁️",
+                "Entrepreneur life. 💻☕",
+                "Make it happen. 👊✨",
+                "The harder you work, the luckier you get. 🍀💪",
+                "Innovation distinguishes between a leader and a follower. 💡🚀"
+            ],
+            fashion: [
+                "Life is too short to wear boring clothes. 👗✨",
+                "Style is a way to say who you are without having to speak. 🗣️👔",
+                "Dress like you're already famous. 📸🌟",
+                "Make every outfit count. 💯👖",
+                "Fashion is what you buy, style is what you do with it. 🛍️👠",
+                "Elegance is the only beauty that never fades. 🌹✨",
+                "Outfit of the day. #OOTD 👗📸",
+                "Always dress well but keep it simple. 👕👌",
+                "Trendy is the last stage before tacky. 💅✨",
+                "Sweatpants, hair tied, chillin' with no makeup on. 🧘‍♀️☕"
+            ]
+        };
+
+        let currentCategory = 'travel';
+        const captionOutput = document.getElementById('caption-output');
+        const btnShuffle = document.getElementById('btn-shuffle');
+        const btnCopy = document.getElementById('btn-copy');
+        const catBtns = document.querySelectorAll('.cat-btn');
+
+        function getRandomCaption() {
+            const list = captions[currentCategory];
+            // Ensure we don't pick the same one consecutively if possible
+            let newCaption;
+            do {
+                const randomIndex = Math.floor(Math.random() * list.length);
+                newCaption = list[randomIndex];
+            } while (newCaption === captionOutput.innerText && list.length > 1);
+
+            // Animate change
+            captionOutput.style.opacity = '0';
+            captionOutput.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                captionOutput.innerText = newCaption;
+                captionOutput.style.opacity = '1';
+                captionOutput.style.transform = 'translateY(0)';
+            }, 200);
+        }
+
+        catBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Update active state
+                catBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-primary', 'text-white', 'border-primary');
+                    b.classList.add('bg-background', 'text-textSecondary', 'border-borderLight');
+                });
+                
+                const target = e.currentTarget;
+                target.classList.remove('bg-background', 'text-textSecondary', 'border-borderLight');
+                target.classList.add('active', 'bg-primary', 'text-white', 'border-primary');
+
+                currentCategory = target.getAttribute('data-cat');
+                getRandomCaption();
+            });
+        });
+
+        btnShuffle.addEventListener('click', () => {
+            btnShuffle.querySelector('i').classList.add('fa-spin');
+            setTimeout(() => btnShuffle.querySelector('i').classList.remove('fa-spin'), 500);
+            getRandomCaption();
+        });
+
+        btnCopy.addEventListener('click', () => {
+            const text = captionOutput.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                Toast.success('Caption copied!');
+                const originalHtml = btnCopy.innerHTML;
+                btnCopy.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                btnCopy.classList.add('bg-success');
+                btnCopy.classList.remove('bg-primary');
+                setTimeout(() => {
+                    btnCopy.innerHTML = originalHtml;
+                    btnCopy.classList.remove('bg-success');
+                    btnCopy.classList.add('bg-primary');
+                }, 2000);
+            }).catch(() => {
+                Toast.error('Failed to copy caption');
+            });
+        });
+
+        // Init
+        getRandomCaption();
+    </script>
+</body>
+</html>

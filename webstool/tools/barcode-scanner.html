@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode & QR Scanner | Tooliix</title>
+    <meta name="description" content="Free online Barcode and QR Code scanner. Scan directly from your webcam or mobile camera instantly.">
+    <meta name="keywords" content="barcode scanner, qr code scanner, online scanner, web barcode reader">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <style>
+        #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid theme('colors.borderLight'); }
+        #reader video { object-fit: cover; border-radius: 12px; width: 100%; }
+        .glass-input { background: rgba(15, 23, 42, 0.5); border: 1px solid theme('colors.borderLight'); color: white; border-radius: 8px; padding: 10px 15px; width: 100%; transition: border-color 0.3s; }
+        .history-item { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-8 w-full">
+        <div class="ad-placeholder mb-8">TOP_BANNER_AD</div>
+        <div class="text-center mb-8 fade-in">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Barcode & QR Scanner</h1>
+            <p class="text-textSecondary">Use your web camera or upload an image to scan barcodes and QR codes.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden mb-10 p-6 md:p-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Scanner View -->
+                <div class="flex flex-col">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-camera"></i> Camera Scanner</h2>
+                    
+                    <div id="reader" class="mb-4"></div>
+                    
+                    <div class="flex justify-center gap-3">
+                        <button id="btn-start-scan" class="bg-primary hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-lg transition flex items-center gap-2 flex-grow justify-center">
+                            <i class="fa-solid fa-play"></i> Start Camera
+                        </button>
+                        <button id="btn-stop-scan" class="bg-danger hover:bg-red-600 text-white font-medium py-3 px-6 rounded-lg transition flex items-center gap-2 flex-grow justify-center hidden">
+                            <i class="fa-solid fa-stop"></i> Stop
+                        </button>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <p class="text-sm text-textSecondary mb-2">Or scan from an image file</p>
+                        <label class="cursor-pointer bg-card border border-borderLight hover:border-primary text-white py-2 px-4 rounded-lg transition inline-flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-upload"></i> Upload Image
+                            <input type="file" id="file-input" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Results & History -->
+                <div class="flex flex-col border-t md:border-t-0 md:border-l border-borderLight pt-6 md:pt-0 md:pl-8">
+                    <h2 class="text-xl font-bold mb-4">Latest Result</h2>
+                    
+                    <div id="scan-result" class="bg-card border border-borderLight rounded-xl p-6 mb-6 min-h-[150px] flex flex-col justify-center text-center opacity-50">
+                        <i class="fa-solid fa-qrcode text-4xl mb-3 text-textSecondary"></i>
+                        <p class="text-textSecondary">Waiting for scan...</p>
+                    </div>
+
+                    <!-- Populated Result -->
+                    <div id="scan-result-success" class="hidden bg-success/10 border border-success/30 rounded-xl p-5 mb-6 fade-in text-left">
+                        <h3 class="text-success font-bold mb-2 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> Scan Successful!</h3>
+                        <p class="text-sm text-textSecondary mb-1">Format: <span id="scan-format" class="text-white font-medium bg-black/20 px-2 py-0.5 rounded"></span></p>
+                        <p class="text-sm text-textSecondary mb-2 mt-3">Scanned Value:</p>
+                        <div class="bg-background border border-borderLight p-3 rounded-lg flex justify-between items-center gap-2">
+                            <span id="scan-value" class="font-mono text-lg text-white break-all leading-tight"></span>
+                            <button onclick="copyScanValue()" class="text-primary hover:text-blue-400 p-2 flex-shrink-0" title="Copy"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="mt-3 flex gap-2" id="action-buttons">
+                            <!-- Injected action buttons like Open Link -->
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-3 mt-auto">
+                        <h3 class="font-bold">Scan History</h3>
+                        <button id="btn-clear-history" class="text-xs text-danger hover:text-red-400 transition">Clear</button>
+                    </div>
+                    
+                    <div class="bg-background border border-borderLight rounded-xl overflow-hidden h-[250px] overflow-y-auto hide-scrollbar">
+                        <ul id="history-list" class="divide-y divide-borderLight">
+                            <!-- History items -->
+                        </ul>
+                        <div id="history-empty" class="p-6 text-center text-textSecondary text-sm">
+                            No recent scans.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ad-placeholder mb-10">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        let html5QrCode;
+        const btnStartScan = document.getElementById('btn-start-scan');
+        const btnStopScan = document.getElementById('btn-stop-scan');
+        const scanResultEmpty = document.getElementById('scan-result');
+        const scanResultSuccess = document.getElementById('scan-result-success');
+        const fileInput = document.getElementById('file-input');
+        const actionButtons = document.getElementById('action-buttons');
+        const audio = new Audio('data:audio/mp3;base64,//NExAAAAANIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq'); // silent placeholder
+
+        function initScanner() {
+            if(!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+        }
+
+        btnStartScan.addEventListener('click', () => {
+            initScanner();
+            const config = { fps: 10, qrbox: { width: 250, height: 150 } };
+            
+            html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess, onScanFailure)
+            .then(() => {
+                btnStartScan.classList.add('hidden');
+                btnStopScan.classList.remove('hidden');
+            }).catch(err => {
+                Toast.error("Camera access denied or unavailable.");
+            });
+        });
+
+        function stopScanner() {
+            if(html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    btnStartScan.classList.remove('hidden');
+                    btnStopScan.classList.add('hidden');
+                });
+            }
+        }
+        
+        btnStopScan.addEventListener('click', stopScanner);
+
+        fileInput.addEventListener('change', (e) => {
+            if(e.target.files.length == 0) return;
+            const file = e.target.files[0];
+            
+            initScanner();
+            stopScanner(); // Stop if already running
+            
+            html5QrCode.scanFile(file, true)
+            .then(decodedText => {
+                onScanSuccess(decodedText, {result: {format: {formatName: "Image Scan"}}});
+            })
+            .catch(err => {
+                Toast.error("No barcode detected in this image.");
+            });
+            
+            e.target.value = '';
+        });
+
+        function onScanSuccess(decodedText, decodedResult) {
+            const format = decodedResult?.result?.format?.formatName || 'Unknown Format';
+            
+            document.getElementById('scan-format').textContent = format;
+            document.getElementById('scan-value').textContent = decodedText;
+            
+            scanResultEmpty.classList.add('hidden');
+            scanResultSuccess.classList.remove('hidden');
+            
+            // Check if URL
+            actionButtons.innerHTML = '';
+            if(decodedText.startsWith('http://') || decodedText.startsWith('https://')) {
+                const btn = document.createElement('a');
+                btn.href = decodedText;
+                btn.target = "_blank";
+                btn.className = "bg-primary/20 text-blue-400 hover:bg-primary hover:text-white px-3 py-1.5 rounded text-xs font-medium transition inline-flex items-center gap-1";
+                btn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i> Open Link';
+                actionButtons.appendChild(btn);
+            }
+            
+            // Save to history
+            saveToHistory({val: decodedText, type: format, time: new Date().toISOString()});
+            
+            // Play success beep
+            audio.play().catch(e=>console.log(e));
+        }
+
+        function onScanFailure(error) {
+            // ignore constant failures while scanning
+        }
+
+        window.copyScanValue = function() {
+            navigator.clipboard.writeText(document.getElementById('scan-value').textContent);
+            Toast.success('Value copied!');
+        };
+
+        // HISTORY LOGIC
+        const histList = document.getElementById('history-list');
+        const histEmpty = document.getElementById('history-empty');
+
+        function loadHistory() {
+            const hist = JSON.parse(localStorage.getItem('tooliix_scan_history') || '[]');
+            histList.innerHTML = '';
+            if(hist.length === 0) {
+                histEmpty.classList.remove('hidden');
+            } else {
+                histEmpty.classList.add('hidden');
+                hist.reverse().forEach((item, i) => {
+                    const li = document.createElement('li');
+                    li.className = "p-4 hover:bg-card/50 transition history-item flex justify-between items-start gap-3";
+                    li.style.animationDelay = `${i * 0.05}s`;
+                    
+                    const time = new Date(item.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    
+                    li.innerHTML = `
+                        <div class="overflow-hidden">
+                            <p class="font-mono text-sm text-white truncate" title="${item.val}">${item.val}</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-[10px] bg-borderLight px-1.5 py-0.5 rounded text-textSecondary">${item.type}</span>
+                                <span class="text-[10px] text-textSecondary">${time}</span>
+                            </div>
+                        </div>
+                        <button onclick="copyFromHistory('${item.val.replace(/'/g, "\\'")}')" class="text-textSecondary hover:text-primary transition p-1"><i class="fa-regular fa-copy"></i></button>
+                    `;
+                    histList.appendChild(li);
+                });
+            }
+        }
+
+        function saveToHistory(item) {
+            let hist = JSON.parse(localStorage.getItem('tooliix_scan_history') || '[]');
+            // remove duplicates if recent
+            hist = hist.filter(h => h.val !== item.val);
+            hist.push(item);
+            if(hist.length > 20) hist.shift(); // keep 20
+            localStorage.setItem('tooliix_scan_history', JSON.stringify(hist));
+            loadHistory();
+        }
+
+        document.getElementById('btn-clear-history').addEventListener('click', () => {
+            if(confirm("Clear scan history?")) {
+                localStorage.removeItem('tooliix_scan_history');
+                loadHistory();
+            }
+        });
+
+        window.copyFromHistory = function(val) {
+            navigator.clipboard.writeText(val);
+            Toast.success("Copied!");
+        };
+
+        // Init
+        loadHistory();
+    </script>
+</body>
+</html>

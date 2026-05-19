@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge PDF Files | Tooliix</title>
+    <meta name="description" content="Combine multiple PDF files into one easily and securely in your browser. No server uploads.">
+    <meta name="keywords" content="merge pdf, combine pdf, pdf joiner, pdf tool, secure pdf merge">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Load pdf-lib -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-5xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Merge PDF Files</h1>
+            <p class="text-textSecondary">Combine multiple PDFs into a single document instantly in your browser.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-10">
+            
+            <div id="upload-area" class="border-2 border-dashed border-primary/50 hover:border-primary rounded-2xl p-10 text-center transition-all bg-primary/5 cursor-pointer flex flex-col items-center justify-center min-h-[250px] mb-8">
+                <div class="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Select PDF Files</h3>
+                <p class="text-textSecondary mb-6">Drag and drop or click to select multiple PDFs</p>
+                <input type="file" id="file-input" class="hidden" accept="application/pdf" multiple>
+                <button class="bg-primary hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-xl transition-colors glowing-btn" onclick="document.getElementById('file-input').click()">Browse Files</button>
+            </div>
+
+            <div id="editor-area" class="hidden space-y-6">
+                <div class="flex items-center justify-between border-b border-borderLight pb-4">
+                    <h3 class="text-xl font-bold flex items-center gap-2">Files to Merge</h3>
+                    <button id="btn-clear" class="text-sm text-danger hover:text-red-400 transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="file-list" class="space-y-3">
+                    <!-- Files will be injected here -->
+                </div>
+
+                <div class="pt-6 flex justify-center border-t border-borderLight mt-6">
+                    <button id="btn-merge" class="bg-success hover:bg-emerald-600 text-white font-medium py-4 px-10 rounded-xl transition-colors text-lg flex items-center gap-3 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.5)]">
+                        <i class="fa-solid fa-layer-group"></i> Merge PDFs
+                    </button>
+                </div>
+                <div id="loading-indicator" class="hidden text-center text-textSecondary mt-4">
+                    <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Merging documents... please wait.
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const editorArea = document.getElementById('editor-area');
+        const fileList = document.getElementById('file-list');
+        const btnClear = document.getElementById('btn-clear');
+        const btnMerge = document.getElementById('btn-merge');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        let pdfFiles = [];
+
+        // Drag and drop handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.classList.add('border-primary', 'bg-primary/10');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.classList.remove('border-primary', 'bg-primary/10');
+            }, false);
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        function formatBytes(bytes) {
+            if (!+bytes) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+        }
+
+        function handleFiles(files) {
+            let added = 0;
+            for (let i = 0; i < files.length; i++) {
+                if (files[i].type === 'application/pdf') {
+                    // Create object with id for tracking
+                    pdfFiles.push({
+                        id: Date.now() + i,
+                        file: files[i]
+                    });
+                    added++;
+                }
+            }
+
+            if (added > 0) {
+                renderFileList();
+                editorArea.classList.remove('hidden');
+                Toast.success(`Added ${added} PDF(s)`);
+            } else {
+                Toast.error('Please select only PDF files');
+            }
+            
+            // Reset input so same files can be selected again if needed
+            fileInput.value = '';
+        }
+
+        function renderFileList() {
+            if (pdfFiles.length === 0) {
+                editorArea.classList.add('hidden');
+                return;
+            }
+
+            fileList.innerHTML = '';
+            pdfFiles.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between bg-background border border-borderLight rounded-xl p-4 gap-4';
+                
+                div.innerHTML = `
+                    <div class="flex items-center gap-4 flex-grow overflow-hidden">
+                        <div class="flex flex-col gap-1">
+                            <button onclick="moveItem(${index}, -1)" class="text-textSecondary hover:text-primary transition disabled:opacity-30" ${index === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                            <button onclick="moveItem(${index}, 1)" class="text-textSecondary hover:text-primary transition disabled:opacity-30" ${index === pdfFiles.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                        </div>
+                        <i class="fa-solid fa-file-pdf text-danger text-2xl"></i>
+                        <div class="truncate">
+                            <div class="font-medium truncate">${item.file.name}</div>
+                            <div class="text-xs text-textSecondary">${formatBytes(item.file.size)}</div>
+                        </div>
+                    </div>
+                    <button onclick="removeItem(${item.id})" class="text-danger hover:text-red-400 p-2 rounded transition-colors bg-danger/10 hover:bg-danger/20">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                fileList.appendChild(div);
+            });
+        }
+
+        window.moveItem = function(index, direction) {
+            if (index + direction >= 0 && index + direction < pdfFiles.length) {
+                const temp = pdfFiles[index];
+                pdfFiles[index] = pdfFiles[index + direction];
+                pdfFiles[index + direction] = temp;
+                renderFileList();
+            }
+        };
+
+        window.removeItem = function(id) {
+            pdfFiles = pdfFiles.filter(item => item.id !== id);
+            renderFileList();
+        };
+
+        btnClear.addEventListener('click', () => {
+            pdfFiles = [];
+            renderFileList();
+        });
+
+        btnMerge.addEventListener('click', async () => {
+            if (pdfFiles.length < 2) {
+                Toast.error('Please select at least 2 PDFs to merge');
+                return;
+            }
+
+            try {
+                btnMerge.disabled = true;
+                btnMerge.classList.add('opacity-50');
+                loadingIndicator.classList.remove('hidden');
+
+                const { PDFDocument } = PDFLib;
+                const mergedPdf = await PDFDocument.create();
+
+                for (let i = 0; i < pdfFiles.length; i++) {
+                    const arrayBuffer = await pdfFiles[i].file.arrayBuffer();
+                    const pdf = await PDFDocument.load(arrayBuffer);
+                    const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                    copiedPages.forEach((page) => mergedPdf.addPage(page));
+                }
+
+                const mergedPdfFile = await mergedPdf.save();
+                
+                // Create download link
+                const blob = new Blob([mergedPdfFile], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `tooliix_merged_${Date.now()}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                Toast.success('PDFs merged successfully!');
+            } catch (error) {
+                console.error(error);
+                Toast.error('Error merging PDFs. Please try again.');
+            } finally {
+                btnMerge.disabled = false;
+                btnMerge.classList.remove('opacity-50');
+                loadingIndicator.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

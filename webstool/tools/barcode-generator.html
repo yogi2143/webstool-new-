@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode & QR Generator / Scanner | Tooliix</title>
+    <meta name="description" content="Free online Barcode and QR Code generator, scanner, and bulk label maker. Support for CODE128, EAN13, UPC, and QR.">
+    <meta name="keywords" content="barcode generator, qr code generator, barcode scanner, inventory label maker">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <style>
+        .tab-btn.active { border-bottom: 2px solid theme('colors.primary'); color: theme('colors.primary'); }
+        #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid theme('colors.borderLight'); }
+        #reader video { object-fit: cover; border-radius: 12px; }
+        
+        /* Label Templates */
+        .label-preview-wrapper { display: flex; justify-content: center; align-items: center; padding: 2rem; background: theme('colors.card'); border-radius: 12px; border: 1px solid theme('colors.borderLight'); min-height: 300px;}
+        .label-preview { background: white; color: black; padding: 15px; border-radius: 4px; display: inline-block; text-align: center; font-family: 'Inter', sans-serif; min-width: 200px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .label-preview img, .label-preview canvas { margin: 0 auto; display: block; max-width: 100%; height: auto; }
+        .label-preview .p-name { font-weight: bold; font-size: 14px; margin-bottom: 5px; color: #111; word-wrap: break-word; max-width: 200px; line-height: 1.2; }
+        .label-preview .p-price { font-weight: bold; font-size: 18px; margin-top: 5px; color: #111; }
+        .label-preview .p-sku { font-size: 11px; color: #555; margin-top: 2px; }
+        
+        .qr-container { display: flex; justify-content: center; align-items: center; margin: 10px 0; }
+        
+        .glass-input { background: rgba(15, 23, 42, 0.5); border: 1px solid theme('colors.borderLight'); color: white; border-radius: 8px; padding: 10px 15px; width: 100%; transition: border-color 0.3s; }
+        .glass-input:focus { outline: none; border-color: theme('colors.primary'); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2); }
+        
+        .history-item { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full">
+        <div class="ad-placeholder mb-8">TOP_BANNER_AD</div>
+        <div class="text-center mb-8 fade-in">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Barcode & Label Maker</h1>
+            <p class="text-textSecondary">Generate, scan, and print professional barcodes and QR labels instantly.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden mb-10">
+            <!-- Tabs -->
+            <div class="flex border-b border-borderLight bg-card/50 overflow-x-auto hide-scrollbar">
+                <button class="tab-btn active px-6 py-4 font-medium whitespace-nowrap text-textSecondary hover:text-white transition" data-target="generator">Generator</button>
+                <button class="tab-btn px-6 py-4 font-medium whitespace-nowrap text-textSecondary hover:text-white transition" data-target="scanner">Scanner</button>
+                <button class="tab-btn px-6 py-4 font-medium whitespace-nowrap text-textSecondary hover:text-white transition" data-target="bulk">Bulk Upload</button>
+                <button class="tab-btn px-6 py-4 font-medium whitespace-nowrap text-textSecondary hover:text-white transition" data-target="history">History</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6 md:p-8">
+                
+                <!-- Generator Tab -->
+                <div id="generator" class="tab-content block">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Controls -->
+                        <div class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-medium text-textSecondary mb-1">Barcode Type</label>
+                                <select id="b-type" class="glass-input cursor-pointer">
+                                    <option value="CODE128">CODE128 (Standard)</option>
+                                    <option value="EAN13">EAN-13 (Retail)</option>
+                                    <option value="UPC">UPC (North America)</option>
+                                    <option value="QR">QR Code</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="block text-sm font-medium text-textSecondary">SKU / Value</label>
+                                    <button type="button" id="btn-gen-sku" class="text-xs text-primary hover:text-blue-400 transition">Auto-generate</button>
+                                </div>
+                                <input type="text" id="b-value" class="glass-input font-mono" placeholder="Enter barcode value..." value="PROD-123456">
+                                <p id="b-error" class="text-danger text-xs mt-1 hidden">Invalid format.</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-textSecondary mb-1">Product Name (Optional)</label>
+                                <input type="text" id="b-name" class="glass-input" placeholder="e.g. Premium Wireless Mouse" value="Premium Wireless Mouse">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-textSecondary mb-1">Price (Optional)</label>
+                                <input type="text" id="b-price" class="glass-input" placeholder="e.g. $49.99" value="$49.99">
+                            </div>
+
+                            <div class="pt-4 flex flex-wrap gap-3">
+                                <button id="btn-save-history" class="bg-card border border-borderLight hover:border-primary text-white py-2 px-4 rounded-lg transition text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-bookmark"></i> Save to History
+                                </button>
+                                <button id="btn-copy-val" class="bg-card border border-borderLight hover:border-primary text-white py-2 px-4 rounded-lg transition text-sm flex items-center gap-2">
+                                    <i class="fa-regular fa-copy"></i> Copy Value
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Preview & Actions -->
+                        <div class="flex flex-col">
+                            <div class="label-preview-wrapper mb-4" id="export-area">
+                                <!-- The Printable Label -->
+                                <div class="label-preview" id="label-canvas">
+                                    <div class="p-name" id="l-name">Premium Wireless Mouse</div>
+                                    <svg id="barcode-img"></svg>
+                                    <div id="qrcode-img" class="qr-container hidden"></div>
+                                    <div class="p-sku" id="l-sku">PROD-123456</div>
+                                    <div class="p-price" id="l-price">$49.99</div>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-3">
+                                <button id="btn-dl-png" class="bg-primary hover:bg-blue-600 text-white font-medium py-3 rounded-lg transition flex justify-center items-center gap-2 text-sm">
+                                    <i class="fa-solid fa-image"></i> PNG
+                                </button>
+                                <button id="btn-dl-pdf" class="bg-secondary hover:bg-purple-600 text-white font-medium py-3 rounded-lg transition flex justify-center items-center gap-2 text-sm">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </button>
+                                <button id="btn-print" class="bg-background border border-borderLight hover:border-primary text-white font-medium py-3 rounded-lg transition flex justify-center items-center gap-2 text-sm">
+                                    <i class="fa-solid fa-print"></i> Print
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scanner Tab -->
+                <div id="scanner" class="tab-content hidden">
+                    <div class="max-w-2xl mx-auto text-center">
+                        <p class="text-textSecondary mb-6">Use your camera to quickly scan and decode any barcode or QR code.</p>
+                        
+                        <div id="reader" class="mb-6"></div>
+                        
+                        <div class="flex justify-center gap-4 mb-8">
+                            <button id="btn-start-scan" class="bg-primary hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-lg transition flex items-center gap-2">
+                                <i class="fa-solid fa-camera"></i> Start Camera
+                            </button>
+                            <button id="btn-stop-scan" class="bg-danger hover:bg-red-600 text-white font-medium py-3 px-8 rounded-lg transition flex items-center gap-2 hidden">
+                                <i class="fa-solid fa-stop"></i> Stop
+                            </button>
+                        </div>
+
+                        <div id="scan-result" class="hidden bg-success/10 border border-success/30 rounded-xl p-6 fade-in text-left">
+                            <h3 class="text-success font-bold mb-2 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> Scan Successful!</h3>
+                            <p class="text-sm text-textSecondary mb-1">Format: <span id="scan-format" class="text-white font-medium"></span></p>
+                            <p class="text-sm text-textSecondary mb-4">Value:</p>
+                            <div class="bg-background border border-borderLight p-3 rounded-lg flex justify-between items-center">
+                                <span id="scan-value" class="font-mono text-lg text-white break-all"></span>
+                                <button onclick="copyScanValue()" class="text-primary hover:text-blue-400 p-2"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bulk Upload Tab -->
+                <div id="bulk" class="tab-content hidden">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="text-center mb-8">
+                            <i class="fa-solid fa-file-csv text-4xl text-primary mb-4 block"></i>
+                            <h2 class="text-2xl font-bold mb-2">Bulk Generate from CSV</h2>
+                            <p class="text-textSecondary text-sm mb-4">Upload a CSV file to generate multiple barcodes instantly. Columns required: <code>sku, product_name, price</code>.</p>
+                            
+                            <label class="cursor-pointer bg-primary hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-lg transition inline-flex items-center gap-2">
+                                <i class="fa-solid fa-upload"></i> Upload CSV
+                                <input type="file" id="csv-upload" accept=".csv" class="hidden">
+                            </label>
+                        </div>
+                        
+                        <div id="bulk-results" class="hidden">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold">Generated Labels (<span id="bulk-count">0</span>)</h3>
+                                <button id="btn-dl-bulk" class="bg-secondary hover:bg-purple-600 text-white py-2 px-4 rounded-lg text-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-file-zipper"></i> Download All as ZIP
+                                </button>
+                            </div>
+                            
+                            <!-- Hidden area to render bulk labels for capturing -->
+                            <div id="bulk-render-area" class="grid grid-cols-2 md:grid-cols-3 gap-4 max-h-96 overflow-y-auto p-4 bg-background border border-borderLight rounded-xl">
+                                <!-- Cards injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="history" class="tab-content hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold">Saved Barcodes</h2>
+                        <button id="btn-clear-history" class="text-danger hover:text-red-400 text-sm transition"><i class="fa-solid fa-trash-can"></i> Clear All</button>
+                    </div>
+                    
+                    <div class="bg-background border border-borderLight rounded-xl overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-card border-b border-borderLight text-textSecondary text-sm">
+                                    <th class="p-4 font-medium">Value / SKU</th>
+                                    <th class="p-4 font-medium">Type</th>
+                                    <th class="p-4 font-medium hidden md:table-cell">Product</th>
+                                    <th class="p-4 font-medium text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table">
+                                <!-- Items injected here -->
+                            </tbody>
+                        </table>
+                        <div id="history-empty" class="p-8 text-center text-textSecondary hidden">
+                            <i class="fa-solid fa-box-open text-3xl mb-3 block opacity-50"></i>
+                            <p>No history found.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="ad-placeholder mb-10">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // Tab Logic
+        const tabs = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.tab-content');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.add('hidden'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.getAttribute('data-target')).classList.remove('hidden');
+                
+                // Stop scanner if switching away
+                if(tab.getAttribute('data-target') !== 'scanner' && html5QrCode) {
+                    stopScanner();
+                }
+            });
+        });
+
+        // 1. GENERATOR LOGIC
+        const inputs = {
+            type: document.getElementById('b-type'),
+            val: document.getElementById('b-value'),
+            name: document.getElementById('b-name'),
+            price: document.getElementById('b-price')
+        };
+        const elements = {
+            lName: document.getElementById('l-name'),
+            lSku: document.getElementById('l-sku'),
+            lPrice: document.getElementById('l-price'),
+            bImg: document.getElementById('barcode-img'),
+            qrImg: document.getElementById('qrcode-img'),
+            error: document.getElementById('b-error')
+        };
+        let qrcode = null;
+
+        function renderLabel() {
+            elements.lName.textContent = inputs.name.value;
+            elements.lName.style.display = inputs.name.value ? 'block' : 'none';
+            elements.lPrice.textContent = inputs.price.value;
+            elements.lPrice.style.display = inputs.price.value ? 'block' : 'none';
+            elements.lSku.textContent = inputs.val.value;
+
+            const type = inputs.type.value;
+            const val = inputs.val.value.trim();
+            elements.error.classList.add('hidden');
+
+            if (!val) {
+                elements.bImg.style.display = 'none';
+                elements.qrImg.classList.add('hidden');
+                return;
+            }
+
+            if (type === 'QR') {
+                elements.bImg.style.display = 'none';
+                elements.qrImg.classList.remove('hidden');
+                elements.qrImg.innerHTML = '';
+                qrcode = new QRCode(elements.qrImg, {
+                    text: val,
+                    width: 128,
+                    height: 128,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            } else {
+                elements.qrImg.classList.add('hidden');
+                elements.bImg.style.display = 'block';
+                try {
+                    JsBarcode("#barcode-img", val, {
+                        format: type,
+                        width: 2,
+                        height: 50,
+                        displayValue: false,
+                        margin: 0,
+                        background: "#ffffff",
+                        lineColor: "#000000"
+                    });
+                } catch (e) {
+                    elements.error.textContent = "Invalid format for " + type;
+                    elements.error.classList.remove('hidden');
+                    elements.bImg.style.display = 'none';
+                }
+            }
+        }
+
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', renderLabel);
+        });
+        
+        document.getElementById('btn-gen-sku').addEventListener('click', () => {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let sku = 'SKU-';
+            for(let i=0; i<8; i++) sku += chars.charAt(Math.floor(Math.random() * chars.length));
+            inputs.val.value = sku;
+            renderLabel();
+        });
+
+        document.getElementById('btn-copy-val').addEventListener('click', () => {
+            navigator.clipboard.writeText(inputs.val.value);
+            Toast.success('Value copied!');
+        });
+
+        // 2. DOWNLOAD & PRINT LOGIC
+        const btnDlPng = document.getElementById('btn-dl-png');
+        const btnDlPdf = document.getElementById('btn-dl-pdf');
+        const btnPrint = document.getElementById('btn-print');
+        const labelArea = document.getElementById('label-canvas');
+
+        btnDlPng.addEventListener('click', () => {
+            html2canvas(labelArea, { scale: 3, backgroundColor: null }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `label-${inputs.val.value}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        });
+
+        btnDlPdf.addEventListener('click', () => {
+            html2canvas(labelArea, { scale: 3 }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jspdf.jsPDF({
+                    orientation: "landscape",
+                    unit: "mm",
+                    format: [70, 50] // Typical thermal label size
+                });
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, (50-pdfHeight)/2, pdfWidth, pdfHeight);
+                pdf.save(`label-${inputs.val.value}.pdf`);
+            });
+        });
+
+        btnPrint.addEventListener('click', () => {
+            const printContent = labelArea.innerHTML;
+            const printWindow = window.open('', '', 'width=600,height=400');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Print Label</title>
+                        <style>
+                            body { font-family: 'Inter', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: white;}
+                            .label-preview { text-align: center; border: 1px dashed #ccc; padding: 15px; border-radius: 4px; display: inline-block;}
+                            img, canvas { display: block; margin: 0 auto; max-width: 100%;}
+                            .p-name { font-weight: bold; font-size: 14px; margin-bottom: 5px; }
+                            .p-price { font-weight: bold; font-size: 18px; margin-top: 5px; }
+                            .p-sku { font-size: 11px; color: #555; margin-top: 2px; }
+                            .qr-container canvas, .qr-container img { margin: 0 auto; display:block; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="label-preview">
+                            ${printContent}
+                        </div>
+                        <script>
+                            // Handle canvas from QR code correctly by copying canvas to img for printing
+                            const canvases = document.querySelectorAll('canvas');
+                            canvases.forEach(canvas => {
+                                const img = document.createElement('img');
+                                img.src = canvas.toDataURL();
+                                canvas.parentNode.replaceChild(img, canvas);
+                            });
+                            setTimeout(() => { window.print(); window.close(); }, 500);
+                        <\/script>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+        });
+
+        // 3. SCANNER LOGIC
+        let html5QrCode;
+        const btnStartScan = document.getElementById('btn-start-scan');
+        const btnStopScan = document.getElementById('btn-stop-scan');
+        const scanResult = document.getElementById('scan-result');
+        
+        btnStartScan.addEventListener('click', () => {
+            if(!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+            
+            const config = { fps: 10, qrbox: { width: 250, height: 150 } };
+            
+            html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess, onScanFailure)
+            .then(() => {
+                btnStartScan.classList.add('hidden');
+                btnStopScan.classList.remove('hidden');
+                scanResult.classList.add('hidden');
+            }).catch(err => {
+                Toast.error("Camera access denied or unavailable.");
+            });
+        });
+
+        function stopScanner() {
+            if(html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    btnStartScan.classList.remove('hidden');
+                    btnStopScan.classList.add('hidden');
+                });
+            }
+        }
+        
+        btnStopScan.addEventListener('click', stopScanner);
+
+        function onScanSuccess(decodedText, decodedResult) {
+            stopScanner();
+            document.getElementById('scan-format').textContent = decodedResult.result.format?.formatName || 'Unknown';
+            document.getElementById('scan-value').textContent = decodedText;
+            scanResult.classList.remove('hidden');
+            
+            // Auto save to history
+            saveToHistory({val: decodedText, type: decodedResult.result.format?.formatName || 'Scanned', name: '-', price: '-'});
+            
+            // Play success sound
+            const audio = new Audio('data:audio/mp3;base64,//NExAAAAANIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq'); // silent placeholder, would use real audio beep
+            audio.play().catch(e=>console.log(e));
+        }
+
+        function onScanFailure(error) {
+            // ignore constant failures while scanning
+        }
+
+        window.copyScanValue = function() {
+            navigator.clipboard.writeText(document.getElementById('scan-value').textContent);
+            Toast.success('Scanned value copied!');
+        };
+
+
+        // 4. HISTORY LOGIC
+        const btnSaveHist = document.getElementById('btn-save-history');
+        const btnClearHist = document.getElementById('btn-clear-history');
+        const histTable = document.getElementById('history-table');
+        const histEmpty = document.getElementById('history-empty');
+
+        function loadHistory() {
+            const hist = JSON.parse(localStorage.getItem('tooliix_b_history') || '[]');
+            histTable.innerHTML = '';
+            if(hist.length === 0) {
+                histEmpty.classList.remove('hidden');
+            } else {
+                histEmpty.classList.add('hidden');
+                hist.reverse().forEach((item, i) => {
+                    const tr = document.createElement('tr');
+                    tr.className = "border-b border-borderLight hover:bg-card/50 transition history-item";
+                    tr.style.animationDelay = `${i * 0.05}s`;
+                    tr.innerHTML = `
+                        <td class="p-4 font-mono text-sm">${item.val}</td>
+                        <td class="p-4"><span class="bg-primary/20 text-blue-400 py-1 px-2 rounded text-xs font-medium">${item.type}</span></td>
+                        <td class="p-4 hidden md:table-cell text-textSecondary truncate max-w-[150px]">${item.name}</td>
+                        <td class="p-4 text-right">
+                            <button onclick="loadFromHistory('${item.val}', '${item.type}', '${item.name}', '${item.price}')" class="text-primary hover:text-blue-400 text-sm font-medium">Load</button>
+                        </td>
+                    `;
+                    histTable.appendChild(tr);
+                });
+            }
+        }
+
+        function saveToHistory(item) {
+            let hist = JSON.parse(localStorage.getItem('tooliix_b_history') || '[]');
+            // remove if exists
+            hist = hist.filter(h => h.val !== item.val);
+            hist.push(item);
+            if(hist.length > 30) hist.shift(); // keep 30
+            localStorage.setItem('tooliix_b_history', JSON.stringify(hist));
+            loadHistory();
+        }
+
+        btnSaveHist.addEventListener('click', () => {
+            saveToHistory({
+                val: inputs.val.value,
+                type: inputs.type.value,
+                name: inputs.name.value,
+                price: inputs.price.value
+            });
+            Toast.success("Saved to history!");
+        });
+
+        btnClearHist.addEventListener('click', () => {
+            if(confirm("Clear all history?")) {
+                localStorage.removeItem('tooliix_b_history');
+                loadHistory();
+            }
+        });
+
+        window.loadFromHistory = function(val, type, name, price) {
+            inputs.val.value = val;
+            
+            // Map scanned formats to generator formats if possible
+            const typeMap = {"QR_CODE": "QR", "EAN_13": "EAN13", "CODE_128": "CODE128"};
+            if(typeMap[type]) inputs.type.value = typeMap[type];
+            else if(["QR", "EAN13", "CODE128", "UPC"].includes(type)) inputs.type.value = type;
+            
+            inputs.name.value = name !== '-' ? name : '';
+            inputs.price.value = price !== '-' ? price : '';
+            
+            tabs[0].click(); // switch to generator tab
+            renderLabel();
+        };
+
+
+        // 5. BULK UPLOAD LOGIC
+        const csvUpload = document.getElementById('csv-upload');
+        const bulkRenderArea = document.getElementById('bulk-render-area');
+        const bulkResults = document.getElementById('bulk-results');
+        const btnDlBulk = document.getElementById('btn-dl-bulk');
+        const bulkCount = document.getElementById('bulk-count');
+
+        csvUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const text = event.target.result;
+                processCSV(text);
+            };
+            reader.readAsText(file);
+            e.target.value = ''; // reset
+        });
+
+        function processCSV(text) {
+            const lines = text.split('\n');
+            if(lines.length < 2) return Toast.error("Invalid CSV format.");
+            
+            // Naive CSV parse
+            const headers = lines[0].toLowerCase().split(',').map(h=>h.trim());
+            const skuIdx = headers.indexOf('sku');
+            const nameIdx = headers.indexOf('product_name');
+            const priceIdx = headers.indexOf('price');
+            
+            if(skuIdx === -1) return Toast.error("CSV must contain 'sku' column.");
+
+            bulkRenderArea.innerHTML = '';
+            let validCount = 0;
+
+            for(let i=1; i<lines.length; i++) {
+                if(!lines[i].trim()) continue;
+                const cols = lines[i].split(',').map(c=>c.trim());
+                const sku = cols[skuIdx];
+                const name = nameIdx !== -1 ? cols[nameIdx] : '';
+                const price = priceIdx !== -1 ? cols[priceIdx] : '';
+                
+                if(!sku) continue;
+                validCount++;
+
+                // Build a mini label
+                const card = document.createElement('div');
+                card.className = "bg-white p-3 rounded text-center text-black shadow-sm label-bulk-item";
+                card.innerHTML = `
+                    <div class="font-bold text-xs truncate mb-1">${name}</div>
+                    <svg class="bulk-bc mb-1" data-sku="${sku}"></svg>
+                    <div class="text-[10px] text-gray-500">${sku}</div>
+                    <div class="font-bold text-sm">${price}</div>
+                `;
+                bulkRenderArea.appendChild(card);
+            }
+
+            // Render all barcodes in bulk area
+            document.querySelectorAll('.bulk-bc').forEach(svg => {
+                try {
+                    JsBarcode(svg, svg.getAttribute('data-sku'), {
+                        format: "CODE128", width: 1.5, height: 40, displayValue: false, margin:0
+                    });
+                } catch(e) {}
+            });
+
+            if(validCount > 0) {
+                bulkResults.classList.remove('hidden');
+                bulkCount.textContent = validCount;
+                Toast.success(`Generated ${validCount} labels successfully!`);
+            }
+        }
+
+        btnDlBulk.addEventListener('click', async () => {
+            const items = document.querySelectorAll('.label-bulk-item');
+            if(items.length === 0) return;
+            
+            btnDlBulk.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating ZIP...';
+            btnDlBulk.disabled = true;
+
+            const zip = new JSZip();
+            
+            for(let i=0; i<items.length; i++) {
+                const canvas = await html2canvas(items[i], { scale: 2, backgroundColor: "#ffffff" });
+                const base64 = canvas.toDataURL("image/png").split(',')[1];
+                const sku = items[i].querySelector('.bulk-bc').getAttribute('data-sku');
+                zip.file(`label_${sku}_${i}.png`, base64, {base64: true});
+            }
+
+            zip.generateAsync({type:"blob"}).then(function(content) {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(content);
+                link.download = "labels_bulk.zip";
+                link.click();
+                
+                btnDlBulk.innerHTML = '<i class="fa-solid fa-file-zipper"></i> Download All as ZIP';
+                btnDlBulk.disabled = false;
+            });
+        });
+
+        // Initialize
+        renderLabel();
+        loadHistory();
+    </script>
+</body>
+</html>

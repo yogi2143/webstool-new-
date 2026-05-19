@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Palette Generator | Tooliix</title>
+    <meta name="description" content="Generate beautiful, random color palettes for your design projects. Copy HEX codes instantly.">
+    <meta name="keywords" content="color palette generator, color scheme generator, hex colors, design tools, ui colors">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .color-block {
+            transition: flex-grow 0.3s ease, background-color 0.3s ease;
+        }
+        .color-block:hover {
+            flex-grow: 1.5;
+        }
+    </style>
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen overflow-x-hidden">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow w-full py-8 px-4 flex flex-col">
+        <div class="text-center mb-8 max-w-4xl mx-auto">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Color Palette Generator</h1>
+            <p class="text-textSecondary">Press <kbd class="bg-card border border-borderLight px-2 py-1 rounded text-xs mx-1">Spacebar</kbd> to generate a new palette.</p>
+        </div>
+
+        <div class="flex-grow flex flex-col lg:flex-row h-full rounded-2xl overflow-hidden shadow-2xl border border-borderLight min-h-[50vh] mb-8" id="palette-container">
+            <!-- Colors injected via JS -->
+        </div>
+
+        <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-10 max-w-4xl mx-auto w-full">
+            <button id="btn-generate" class="bg-primary hover:bg-blue-600 text-white font-medium py-4 px-10 rounded-xl transition-colors glowing-btn text-lg flex items-center gap-3 w-full md:w-auto justify-center">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Palette
+            </button>
+            
+            <div class="bg-card border border-borderLight rounded-xl p-4 w-full md:w-auto">
+                <p class="text-sm text-textSecondary mb-2 font-medium">Gradient Preview</p>
+                <div id="gradient-preview" class="h-10 w-full md:w-64 rounded-lg bg-gradient-to-r from-red-500 to-blue-500 transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto w-full">
+            <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+        </div>
+
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const paletteContainer = document.getElementById('palette-container');
+        const btnGenerate = document.getElementById('btn-generate');
+        const gradientPreview = document.getElementById('gradient-preview');
+
+        // Store current colors state (color hex, isLocked)
+        let colors = Array(5).fill({ hex: '', locked: false });
+
+        function randomHex() {
+            // Generate a visually pleasing random color (avoiding too dark/light)
+            let r = Math.floor(Math.random() * 200) + 55;
+            let g = Math.floor(Math.random() * 200) + 55;
+            let b = Math.floor(Math.random() * 200) + 55;
+            
+            const toHex = (c) => {
+                const hex = c.toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            };
+
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+        }
+
+        // Determine if text should be black or white based on background brightness
+        function getContrastYIQ(hexcolor){
+            hexcolor = hexcolor.replace("#", "");
+            var r = parseInt(hexcolor.substr(0,2),16);
+            var g = parseInt(hexcolor.substr(2,2),16);
+            var b = parseInt(hexcolor.substr(4,2),16);
+            var yiq = ((r*299)+(g*587)+(b*114))/1000;
+            return (yiq >= 128) ? 'text-black' : 'text-white';
+        }
+
+        function renderPalette() {
+            paletteContainer.innerHTML = '';
+            let gradientColors = [];
+
+            colors.forEach((colorObj, index) => {
+                gradientColors.push(colorObj.hex);
+                const textColorClass = getContrastYIQ(colorObj.hex);
+                const lockIcon = colorObj.locked ? 'fa-lock' : 'fa-lock-open';
+                const opacity = colorObj.locked ? 'opacity-100' : 'opacity-0 group-hover:opacity-100';
+
+                const col = document.createElement('div');
+                col.className = `color-block flex-1 flex flex-col items-center justify-end lg:justify-center p-6 relative group cursor-pointer`;
+                col.style.backgroundColor = colorObj.hex;
+                
+                const lockOpacity = colorObj.locked ? '!opacity-100' : '';
+                col.innerHTML = `
+                    <div class="flex flex-col items-center gap-4 transition-transform transform lg:translate-y-4 lg:group-hover:-translate-y-2">
+                        <div class="flex gap-2">
+                            <button class="lock-btn p-3 rounded-full hover:bg-black/10 transition-colors ${textColorClass} opacity-0 group-hover:opacity-100 ${lockOpacity}" data-index="${index}" title="Toggle Lock">
+                                <i class="fa-solid ${lockIcon} text-xl"></i>
+                            </button>
+                            <label class="cursor-pointer p-3 rounded-full hover:bg-black/10 transition-colors ${textColorClass} opacity-0 group-hover:opacity-100" title="Choose Color">
+                                <i class="fa-solid fa-palette text-xl"></i>
+                                <input type="color" class="color-picker hidden" data-index="${index}" value="${colorObj.hex}">
+                            </label>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-bold tracking-wider ${textColorClass} bg-black/5 px-4 py-2 rounded-lg backdrop-blur-sm copy-btn hover:bg-black/10 transition-colors" data-hex="${colorObj.hex}">
+                            ${colorObj.hex}
+                        </div>
+                        <span class="text-sm font-medium uppercase tracking-widest ${textColorClass} opacity-70">Click to Copy</span>
+                    </div>
+                `;
+                
+                paletteContainer.appendChild(col);
+            });
+
+            // Update gradient preview
+            gradientPreview.style.backgroundImage = `linear-gradient(to right, ${gradientColors.join(', ')})`;
+
+            // Add event listeners to new elements
+            document.querySelectorAll('.color-picker').forEach(picker => {
+                picker.addEventListener('input', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-index'));
+                    const newHex = e.target.value.toUpperCase();
+                    colors[index].hex = newHex;
+                    
+                    const col = e.target.closest('.color-block');
+                    col.style.backgroundColor = newHex;
+                    col.querySelector('.copy-btn').textContent = newHex;
+                    col.querySelector('.copy-btn').setAttribute('data-hex', newHex);
+                    
+                    let gradColors = colors.map(c => c.hex);
+                    gradientPreview.style.backgroundImage = `linear-gradient(to right, ${gradColors.join(', ')})`;
+                });
+                
+                picker.addEventListener('change', () => {
+                    renderPalette();
+                });
+                
+                picker.parentElement.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+            });
+
+            document.querySelectorAll('.lock-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Prevent copy event
+                    const index = parseInt(btn.getAttribute('data-index'));
+                    colors[index].locked = !colors[index].locked;
+                    renderPalette();
+                });
+            });
+
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const hex = btn.getAttribute('data-hex');
+                    navigator.clipboard.writeText(hex).then(() => {
+                        Toast.success(`Copied ${hex}`);
+                    });
+                });
+            });
+            
+            // Clicking the column itself copies the hex
+            document.querySelectorAll('.color-block').forEach((col, idx) => {
+                col.addEventListener('click', () => {
+                    const hex = colors[idx].hex;
+                    navigator.clipboard.writeText(hex).then(() => {
+                        Toast.success(`Copied ${hex}`);
+                    });
+                });
+            });
+        }
+
+        function generatePalette() {
+            colors = colors.map(colorObj => {
+                if (colorObj.locked) {
+                    return colorObj;
+                }
+                return { hex: randomHex(), locked: false };
+            });
+            renderPalette();
+        }
+
+        // Generate on spacebar
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                // Prevent scrolling
+                if(e.target === document.body || e.target.nodeName === 'DIV') {
+                    e.preventDefault();
+                    generatePalette();
+                }
+            }
+        });
+
+        btnGenerate.addEventListener('click', generatePalette);
+
+        // Initial generation
+        generatePalette();
+    </script>
+</body>
+</html>

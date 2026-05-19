@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JPG to PNG Converter | Tooliix</title>
+    <meta name="description" content="Convert JPG and JPEG images to high-quality PNG format instantly in your browser. Free, secure, and fast.">
+    <meta name="keywords" content="jpg to png, jpeg to png, convert to png, image converter, free image converter">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">JPG to PNG Converter</h1>
+            <p class="text-textSecondary">Convert your JPG/JPEG images to high-quality PNG format instantly and securely.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-10">
+            
+            <div id="upload-area" class="border-2 border-dashed border-primary/50 hover:border-primary rounded-2xl p-10 text-center transition-all bg-primary/5 cursor-pointer flex flex-col items-center justify-center min-h-[300px]">
+                <div class="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-regular fa-image"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Select JPG Image</h3>
+                <p class="text-textSecondary mb-6">Drag and drop or click to browse (JPG, JPEG only)</p>
+                <input type="file" id="file-input" class="hidden" accept="image/jpeg">
+                <button class="bg-primary hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-xl transition-colors glowing-btn" onclick="document.getElementById('file-input').click()">Browse Files</button>
+            </div>
+
+            <div id="editor-area" class="hidden space-y-8">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-accent"></i> Ready to Convert</h3>
+                    <button id="btn-reset" class="text-sm text-danger hover:text-red-400 transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> Select New Image
+                    </button>
+                </div>
+
+                <div class="bg-background border border-borderLight rounded-xl overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-borderLight flex justify-between items-center bg-card">
+                        <span class="font-medium">Original Image</span>
+                        <span id="original-info" class="text-sm font-mono text-textSecondary"></span>
+                    </div>
+                    <div class="p-6 flex-grow flex items-center justify-center min-h-[200px]">
+                        <img id="image-preview" class="max-w-full max-h-[400px] object-contain shadow-lg rounded" src="" alt="Preview">
+                    </div>
+                </div>
+
+                <div class="flex justify-center mt-6">
+                    <button id="btn-convert" class="bg-success hover:bg-emerald-600 text-white font-medium py-4 px-10 rounded-xl transition-colors text-lg flex items-center gap-3 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.5)]">
+                        <i class="fa-solid fa-bolt"></i> Convert & Download PNG
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const editorArea = document.getElementById('editor-area');
+        const btnReset = document.getElementById('btn-reset');
+        
+        const imagePreview = document.getElementById('image-preview');
+        const originalInfo = document.getElementById('original-info');
+        const btnConvert = document.getElementById('btn-convert');
+
+        let originalFile = null;
+        let originalImageObj = new Image();
+
+        // Drag and drop handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.classList.add('border-primary', 'bg-primary/10');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.classList.remove('border-primary', 'bg-primary/10');
+            }, false);
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        function formatBytes(bytes, decimals = 2) {
+            if (!+bytes) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+        }
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            const file = files[0];
+            
+            if (file.type !== 'image/jpeg') {
+                Toast.error('Only JPG/JPEG files are supported for this tool.');
+                return;
+            }
+
+            originalFile = file;
+            originalInfo.textContent = `${file.name} (${formatBytes(file.size)})`;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                originalImageObj.onload = () => {
+                    imagePreview.src = e.target.result;
+                    uploadArea.classList.add('hidden');
+                    editorArea.classList.remove('hidden');
+                    Toast.success('Image loaded successfully');
+                }
+                originalImageObj.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        btnReset.addEventListener('click', () => {
+            originalFile = null;
+            fileInput.value = '';
+            editorArea.classList.add('hidden');
+            uploadArea.classList.remove('hidden');
+        });
+
+        btnConvert.addEventListener('click', () => {
+            if (!originalFile || !originalImageObj.src) return;
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = originalImageObj.width;
+            canvas.height = originalImageObj.height;
+            
+            ctx.drawImage(originalImageObj, 0, 0);
+
+            // Convert to PNG (lossless)
+            const pngDataUrl = canvas.toDataURL('image/png');
+
+            const link = document.createElement('a');
+            const newName = originalFile.name.replace(/\.[^/.]+$/, "") + '.png';
+            
+            link.download = newName;
+            link.href = pngDataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            Toast.success('Successfully converted and downloaded!');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator | Tooliix</title>
+    <meta name="description" content="Create custom QR codes online for free. Support for URLs, text, and contacts with custom colors.">
+    <meta name="keywords" content="qr code generator free, create qr code online, qr maker, custom qr code">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-5xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">QR Code Generator</h1>
+            <p class="text-textSecondary">Create custom, high-quality QR codes instantly for free.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-10 grid md:grid-cols-2 gap-8 items-start">
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Content (URL, Text, etc.)</label>
+                    <textarea id="qr-text" rows="3" placeholder="Enter URL or text here..." class="w-full bg-background border border-borderLight rounded-lg py-3 px-4 focus:outline-none focus:border-primary resize-none"></textarea>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Foreground Color</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="qr-fg" value="#000000" class="h-10 w-10 rounded cursor-pointer bg-background border border-borderLight p-1">
+                            <span class="text-sm text-textSecondary" id="fg-val">#000000</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Background Color</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="qr-bg" value="#ffffff" class="h-10 w-10 rounded cursor-pointer bg-background border border-borderLight p-1">
+                            <span class="text-sm text-textSecondary" id="bg-val">#ffffff</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-2">Size</label>
+                    <select id="qr-size" class="w-full bg-background border border-borderLight rounded-lg py-3 px-4 focus:outline-none focus:border-primary">
+                        <option value="128">Small (128x128)</option>
+                        <option value="256" selected>Medium (256x256)</option>
+                        <option value="512">Large (512x512)</option>
+                    </select>
+                </div>
+
+                <button id="generate-btn" class="w-full bg-primary hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition-colors glowing-btn">Generate QR Code</button>
+            </div>
+
+            <div class="flex flex-col items-center justify-center bg-background border border-borderLight rounded-xl p-8 min-h-[300px]">
+                <div id="qrcode" class="bg-white p-4 rounded-lg shadow-lg mb-6 transition-all scale-100"></div>
+                <div class="flex gap-3 w-full max-w-xs">
+                    <button id="download-btn" class="flex-1 bg-success hover:bg-emerald-600 text-white font-medium py-2 rounded-lg transition-colors hidden justify-center items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg> Download PNG
+                    </button>
+                </div>
+                <p id="placeholder-text" class="text-textSecondary">Your QR code will appear here</p>
+            </div>
+        </div>
+
+        <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+
+        <article class="prose prose-invert max-w-none mt-16 glass-card p-8 rounded-2xl">
+            <h2>Free Custom QR Code Generator</h2>
+            <p>Our online QR code maker allows you to generate scannable codes for websites, plain text, Wi-Fi passwords, and more. Customize the foreground and background colors to match your brand completely free.</p>
+            
+            <h3>How it works</h3>
+            <ol>
+                <li>Type or paste your content in the input box.</li>
+                <li>Customize the colors and size if needed.</li>
+                <li>Click Generate.</li>
+                <li>Download the transparent PNG file to your device.</li>
+            </ol>
+
+            <h3>Why use Tooliix's QR Maker?</h3>
+            <p>Unlike other tools that restrict usage or add watermarks, Tooliix provides high-quality, completely free QR codes that never expire. The generation happens entirely in your browser, ensuring your data remains private and secure.</p>
+        </article>
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const qrText = document.getElementById('qr-text');
+        const qrFg = document.getElementById('qr-fg');
+        const qrBg = document.getElementById('qr-bg');
+        const qrSize = document.getElementById('qr-size');
+        const fgVal = document.getElementById('fg-val');
+        const bgVal = document.getElementById('bg-val');
+        const generateBtn = document.getElementById('generate-btn');
+        const qrcodeDiv = document.getElementById('qrcode');
+        const downloadBtn = document.getElementById('download-btn');
+        const placeholderText = document.getElementById('placeholder-text');
+
+        let qrCodeObj = null;
+
+        qrFg.addEventListener('input', (e) => fgVal.textContent = e.target.value);
+        qrBg.addEventListener('input', (e) => bgVal.textContent = e.target.value);
+
+        function generateQR() {
+            const text = qrText.value.trim();
+            if (!text) {
+                Toast.error('Please enter content to generate QR code');
+                return;
+            }
+
+            qrcodeDiv.innerHTML = '';
+            placeholderText.style.display = 'none';
+            downloadBtn.classList.remove('hidden');
+            downloadBtn.classList.add('flex');
+
+            const size = parseInt(qrSize.value);
+
+            qrCodeObj = new QRCode(qrcodeDiv, {
+                text: text,
+                width: size,
+                height: size,
+                colorDark : qrFg.value,
+                colorLight : qrBg.value,
+                correctLevel : QRCode.CorrectLevel.H
+            });
+            
+            // Adding a small delay for animation
+            qrcodeDiv.style.opacity = '0';
+            qrcodeDiv.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                qrcodeDiv.style.transition = 'all 0.3s ease';
+                qrcodeDiv.style.opacity = '1';
+                qrcodeDiv.style.transform = 'scale(1)';
+                Toast.success('QR Code Generated!');
+            }, 50);
+        }
+
+        generateBtn.addEventListener('click', generateQR);
+
+        downloadBtn.addEventListener('click', () => {
+            const img = qrcodeDiv.querySelector('img');
+            const canvas = qrcodeDiv.querySelector('canvas');
+            
+            if (img && img.src) {
+                const a = document.createElement('a');
+                a.href = img.src;
+                a.download = 'tooliix-qrcode.png';
+                a.click();
+                Toast.success('Downloading...');
+            } else if (canvas) {
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL("image/png");
+                a.download = 'tooliix-qrcode.png';
+                a.click();
+                Toast.success('Downloading...');
+            } else {
+                Toast.error('No QR code found to download');
+            }
+        });
+    </script>
+</body>
+</html>

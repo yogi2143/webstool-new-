@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hashtag Generator | Tooliix</title>
+    <meta name="description" content="Generate relevant and trending hashtags for Instagram, TikTok, and Twitter instantly.">
+    <meta name="keywords" content="hashtag generator, instagram hashtags, tiktok hashtags, trending hashtags, seo hashtags">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Hashtag Generator</h1>
+            <p class="text-textSecondary">Boost your reach with optimized hashtag sets for any category.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-10">
+            
+            <div class="max-w-2xl mx-auto mb-8 relative">
+                <div class="relative">
+                    <input type="text" id="keyword-input" class="w-full bg-background border border-borderLight rounded-xl py-4 pl-12 pr-32 focus:outline-none focus:border-primary text-white" placeholder="Enter a keyword (e.g. fitness, nature, food)...">
+                    <i class="fa-solid fa-hashtag absolute left-5 top-1/2 -translate-y-1/2 text-textSecondary"></i>
+                    <button id="btn-generate" class="absolute right-2 top-2 bottom-2 bg-primary hover:bg-blue-600 text-white font-medium px-6 rounded-lg transition-colors">Generate</button>
+                </div>
+                
+                <div class="mt-4">
+                    <span class="text-sm text-textSecondary mr-2">Suggestions:</span>
+                    <div class="inline-flex flex-wrap gap-2">
+                        <button class="sugg-btn text-xs bg-background border border-borderLight hover:border-primary hover:text-primary px-3 py-1 rounded-full transition" data-val="photography">photography</button>
+                        <button class="sugg-btn text-xs bg-background border border-borderLight hover:border-primary hover:text-primary px-3 py-1 rounded-full transition" data-val="fitness">fitness</button>
+                        <button class="sugg-btn text-xs bg-background border border-borderLight hover:border-primary hover:text-primary px-3 py-1 rounded-full transition" data-val="travel">travel</button>
+                        <button class="sugg-btn text-xs bg-background border border-borderLight hover:border-primary hover:text-primary px-3 py-1 rounded-full transition" data-val="food">food</button>
+                        <button class="sugg-btn text-xs bg-background border border-borderLight hover:border-primary hover:text-primary px-3 py-1 rounded-full transition" data-val="fashion">fashion</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="results-area" class="hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold"><span id="hashtag-count">0</span> Hashtags Generated</h3>
+                    <button id="btn-copy" class="bg-card hover:bg-primary border border-borderLight hover:border-primary text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2 text-sm font-medium">
+                        <i class="fa-regular fa-copy"></i> Copy All
+                    </button>
+                </div>
+                
+                <div class="bg-background border border-borderLight rounded-xl p-6 relative">
+                    <div id="hashtag-output" class="text-primary leading-relaxed font-medium"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // Database
+        const db = {
+            photography: ['#photography', '#photooftheday', '#photographer', '#naturephotography', '#portrait', '#landscape', '#streetphotography', '#canon', '#nikon', '#sonyalpha', '#art', '#beautiful', '#picoftheday', '#capture', '#exposure', '#composition', '#moment', '#visualsoflife', '#agameoftones', '#moodygrams', '#earthpix', '#lensculture', '#justgoshoot', '#ig_masterpiece', '#pixel_ig', '#photographylovers', '#travelphotography', '#portraitphotography', '#mobilephotography', '#macrophotography'],
+            fitness: ['#fitness', '#gym', '#workout', '#fit', '#fitnessmotivation', '#bodybuilding', '#training', '#health', '#fitfam', '#healthylifestyle', '#sport', '#crossfit', '#gymlife', '#personaltrainer', '#muscle', '#yoga', '#fitnessmodel', '#weightloss', '#motivation', '#healthy', '#strong', '#fitspo', '#instafit', '#gymmotivation', '#cardio', '#exercise', '#nutrition', '#fitnessaddict', '#gains', '#abs'],
+            travel: ['#travel', '#travelphotography', '#photography', '#nature', '#travelgram', '#love', '#photooftheday', '#instatravel', '#instagood', '#wanderlust', '#trip', '#travelblogger', '#adventure', '#traveling', '#vacation', '#picoftheday', '#explore', '#instagram', '#landscape', '#beautiful', '#ig', '#holiday', '#naturephotography', '#art', '#photo', '#sunset', '#beach', '#traveler', '#summer', '#tourism'],
+            food: ['#food', '#foodporn', '#foodie', '#instafood', '#foodphotography', '#foodstagram', '#yummy', '#foodblogger', '#foodlover', '#instagood', '#love', '#delicious', '#follow', '#like', '#healthyfood', '#homemade', '#dinner', '#foodgasm', '#tasty', '#photooftheday', '#foodies', '#restaurant', '#cooking', '#lunch', '#picoftheday', '#bhfyp', '#foodpics', '#instagram', '#healthy', '#chef'],
+            fashion: ['#fashion', '#style', '#love', '#instagood', '#photography', '#beautiful', '#photooftheday', '#model', '#instagram', '#fashionblogger', '#ootd', '#beauty', '#fashionista', '#art', '#outfit', '#instadaily', '#follow', '#like', '#cute', '#happy', '#makeup', '#girl', '#picoftheday', '#lifestyle', '#smile', '#shopping', '#dress', '#bhfyp', '#portrait', '#instafashion'],
+            general: ['#love', '#instagood', '#fashion', '#photooftheday', '#beautiful', '#art', '#photography', '#happy', '#picoftheday', '#cute', '#follow', '#tbt', '#followme', '#nature', '#like4like', '#travel', '#instagram', '#style', '#repost', '#summer', '#instadaily', '#selfie', '#me', '#friends', '#fitness', '#girl', '#food', '#fun', '#beauty', '#smile']
+        };
+
+        const input = document.getElementById('keyword-input');
+        const btnGen = document.getElementById('btn-generate');
+        const suggBtns = document.querySelectorAll('.sugg-btn');
+        const resultsArea = document.getElementById('results-area');
+        const output = document.getElementById('hashtag-output');
+        const count = document.getElementById('hashtag-count');
+        const btnCopy = document.getElementById('btn-copy');
+
+        function generateHashtags(keyword) {
+            keyword = keyword.toLowerCase().trim();
+            if (!keyword) {
+                Toast.error('Please enter a keyword');
+                return;
+            }
+
+            let tags = [];
+            
+            // Check direct match
+            if (db[keyword]) {
+                tags = [...db[keyword]];
+            } else {
+                // Generate general tags mixed with the keyword
+                const customTag = keyword.replace(/[^a-z0-9]/g, '');
+                tags.push(`#${customTag}`);
+                tags.push(`#${customTag}life`);
+                tags.push(`#${customTag}love`);
+                tags.push(`#${customTag}gram`);
+                tags.push(`#${customTag}oftheday`);
+                
+                // Add random general tags to make it ~30
+                const shuffledGeneral = db.general.sort(() => 0.5 - Math.random());
+                tags = tags.concat(shuffledGeneral.slice(0, 25));
+            }
+
+            // Shuffle array
+            tags = tags.sort(() => 0.5 - Math.random());
+
+            displayTags(tags);
+        }
+
+        function displayTags(tags) {
+            output.innerHTML = '';
+            resultsArea.classList.remove('hidden');
+            count.textContent = tags.length;
+
+            const text = tags.join(' ');
+            output.textContent = text;
+            
+            output.style.opacity = 0;
+            setTimeout(() => {
+                output.style.transition = 'opacity 0.3s ease';
+                output.style.opacity = 1;
+            }, 50);
+        }
+
+        btnGen.addEventListener('click', () => {
+            generateHashtags(input.value);
+        });
+
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateHashtags(input.value);
+        });
+
+        suggBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const val = e.target.getAttribute('data-val');
+                input.value = val;
+                generateHashtags(val);
+            });
+        });
+
+        btnCopy.addEventListener('click', () => {
+            if (!output.textContent) return;
+            
+            navigator.clipboard.writeText(output.textContent).then(() => {
+                Toast.success('Hashtags copied!');
+                const originalHtml = btnCopy.innerHTML;
+                btnCopy.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                btnCopy.classList.add('bg-success', 'border-success');
+                btnCopy.classList.remove('bg-card', 'border-borderLight');
+                
+                setTimeout(() => {
+                    btnCopy.innerHTML = originalHtml;
+                    btnCopy.classList.remove('bg-success', 'border-success');
+                    btnCopy.classList.add('bg-card', 'border-borderLight');
+                }, 2000);
+            }).catch(() => {
+                Toast.error('Failed to copy');
+            });
+        });
+    </script>
+</body>
+</html>

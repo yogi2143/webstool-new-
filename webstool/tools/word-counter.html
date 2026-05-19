@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Counter & Text Analyzer | Tooliix</title>
+    <meta name="description" content="Free online word counter, character counter, and text analyzer. Get instant stats for words, characters, sentences, and reading time.">
+    <meta name="keywords" content="word counter, character count, letter count, text analyzer, reading time calculator">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-5xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Word Counter & Text Analyzer</h1>
+            <p class="text-textSecondary">Real-time character, word, and sentence counting with reading time estimation.</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="glass-card rounded-xl p-4 text-center border-l-4 border-l-primary">
+                <div class="text-3xl font-bold text-white mb-1" id="stat-words">0</div>
+                <div class="text-xs text-textSecondary uppercase tracking-wider font-medium">Words</div>
+            </div>
+            <div class="glass-card rounded-xl p-4 text-center border-l-4 border-l-secondary">
+                <div class="text-3xl font-bold text-white mb-1" id="stat-chars">0</div>
+                <div class="text-xs text-textSecondary uppercase tracking-wider font-medium">Characters</div>
+            </div>
+            <div class="glass-card rounded-xl p-4 text-center border-l-4 border-l-accent">
+                <div class="text-3xl font-bold text-white mb-1" id="stat-sentences">0</div>
+                <div class="text-xs text-textSecondary uppercase tracking-wider font-medium">Sentences</div>
+            </div>
+            <div class="glass-card rounded-xl p-4 text-center border-l-4 border-l-success">
+                <div class="text-3xl font-bold text-white mb-1" id="stat-paragraphs">0</div>
+                <div class="text-xs text-textSecondary uppercase tracking-wider font-medium">Paragraphs</div>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-1 mb-6 relative group">
+            <textarea id="text-input" class="w-full h-80 bg-card/50 rounded-xl p-6 focus:outline-none focus:ring-2 focus:ring-primary/50 text-white resize-none" placeholder="Type or paste your text here to begin counting..."></textarea>
+            
+            <div class="absolute bottom-4 right-4 flex gap-2">
+                <button id="btn-copy" class="bg-background hover:bg-primary text-white p-2 rounded-lg transition-colors border border-borderLight" title="Copy Text">
+                    <i class="fa-regular fa-copy"></i>
+                </button>
+                <button id="btn-clear" class="bg-background hover:bg-danger text-white p-2 rounded-lg transition-colors border border-borderLight" title="Clear Text">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+            <div class="bg-background border border-borderLight rounded-xl p-5 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xl">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div>
+                    <div class="text-sm text-textSecondary">Estimated Reading Time</div>
+                    <div class="text-xl font-bold" id="read-time">0 min</div>
+                </div>
+            </div>
+            <div class="bg-background border border-borderLight rounded-xl p-5 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center text-secondary text-xl">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                </div>
+                <div>
+                    <div class="text-sm text-textSecondary">Estimated Speaking Time</div>
+                    <div class="text-xl font-bold" id="speak-time">0 min</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const textInput = document.getElementById('text-input');
+        const statWords = document.getElementById('stat-words');
+        const statChars = document.getElementById('stat-chars');
+        const statSentences = document.getElementById('stat-sentences');
+        const statParagraphs = document.getElementById('stat-paragraphs');
+        const readTime = document.getElementById('read-time');
+        const speakTime = document.getElementById('speak-time');
+        const btnClear = document.getElementById('btn-clear');
+        const btnCopy = document.getElementById('btn-copy');
+
+        function updateStats() {
+            const text = textInput.value;
+            
+            // Characters
+            statChars.textContent = text.length;
+
+            if (text.trim().length === 0) {
+                statWords.textContent = '0';
+                statSentences.textContent = '0';
+                statParagraphs.textContent = '0';
+                readTime.textContent = '0 min';
+                speakTime.textContent = '0 min';
+                return;
+            }
+
+            // Words
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            const wordCount = words.length;
+            statWords.textContent = wordCount;
+
+            // Sentences (splitting by . ! ?)
+            const sentences = text.split(/[.!?]+/).filter(sentence => sentence.trim().length > 0);
+            statSentences.textContent = sentences.length;
+
+            // Paragraphs (splitting by newlines)
+            const paragraphs = text.split(/\n+/).filter(p => p.trim().length > 0);
+            statParagraphs.textContent = paragraphs.length;
+
+            // Times (avg reading 225 wpm, speaking 130 wpm)
+            const readingMins = Math.ceil(wordCount / 225);
+            readTime.textContent = readingMins < 1 ? '< 1 min' : `${readingMins} min`;
+
+            const speakingMins = Math.ceil(wordCount / 130);
+            speakTime.textContent = speakingMins < 1 ? '< 1 min' : `${speakingMins} min`;
+        }
+
+        textInput.addEventListener('input', updateStats);
+
+        btnClear.addEventListener('click', () => {
+            if (textInput.value) {
+                textInput.value = '';
+                updateStats();
+                textInput.focus();
+                Toast.success('Text cleared');
+            }
+        });
+
+        btnCopy.addEventListener('click', () => {
+            if (!textInput.value) {
+                Toast.error('Nothing to copy');
+                return;
+            }
+            navigator.clipboard.writeText(textInput.value).then(() => {
+                Toast.success('Text copied to clipboard!');
+            }).catch(() => {
+                Toast.error('Failed to copy text');
+            });
+        });
+
+        // Initialize empty state
+        updateStats();
+    </script>
+</body>
+</html>

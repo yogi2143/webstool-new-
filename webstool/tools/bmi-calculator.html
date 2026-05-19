@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator | Tooliix</title>
+    <meta name="description" content="Calculate your Body Mass Index (BMI) easily. Supports metric and imperial units with a visual healthy range meter.">
+    <meta name="keywords" content="bmi calculator, body mass index, health calculator, weight calculator">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">BMI Calculator</h1>
+            <p class="text-textSecondary">Calculate your Body Mass Index and see your health category.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-10">
+            
+            <div class="flex bg-background rounded-lg p-1 w-fit mx-auto mb-8 border border-borderLight">
+                <button id="btn-metric" class="px-6 py-2 rounded-md bg-primary text-white font-medium transition">Metric (cm/kg)</button>
+                <button id="btn-imperial" class="px-6 py-2 rounded-md text-textSecondary hover:text-white font-medium transition">Imperial (ft/lbs)</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Metric Inputs -->
+                <div id="metric-inputs" class="space-y-6 md:col-span-2 max-w-md mx-auto w-full">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Height (cm)</label>
+                        <input type="number" id="height-cm" class="w-full bg-background border border-borderLight rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="e.g. 175" min="1">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Weight (kg)</label>
+                        <input type="number" id="weight-kg" class="w-full bg-background border border-borderLight rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="e.g. 70" min="1">
+                    </div>
+                </div>
+
+                <!-- Imperial Inputs -->
+                <div id="imperial-inputs" class="space-y-6 md:col-span-2 max-w-md mx-auto w-full hidden">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Height (ft)</label>
+                            <input type="number" id="height-ft" class="w-full bg-background border border-borderLight rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="e.g. 5" min="1">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Height (in)</label>
+                            <input type="number" id="height-in" class="w-full bg-background border border-borderLight rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="e.g. 9" min="0" max="11">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Weight (lbs)</label>
+                        <input type="number" id="weight-lbs" class="w-full bg-background border border-borderLight rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="e.g. 150" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-md mx-auto">
+                <button id="calc-btn" class="w-full bg-primary hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-xl transition-colors glowing-btn mb-8">Calculate BMI</button>
+            </div>
+
+            <div id="results" class="hidden max-w-2xl mx-auto">
+                <div class="bg-background border border-borderLight rounded-xl p-8 text-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 via-success via-yellow-500 to-danger" id="top-indicator"></div>
+                    
+                    <div class="text-sm text-textSecondary uppercase tracking-wider mb-2">Your BMI is</div>
+                    <div class="text-5xl font-bold mb-2" id="bmi-value">0.0</div>
+                    <div class="text-xl font-medium mb-8" id="bmi-category">Category</div>
+
+                    <!-- Visual Meter -->
+                    <div class="w-full relative h-4 bg-card rounded-full overflow-hidden flex border border-borderLight">
+                        <div class="h-full w-[18.5%] bg-blue-400 opacity-80"></div>
+                        <div class="h-full w-[6.5%] bg-success opacity-80"></div>
+                        <div class="h-full w-[5%] bg-yellow-500 opacity-80"></div>
+                        <div class="h-full w-[70%] bg-danger opacity-80"></div>
+                        
+                        <!-- Marker -->
+                        <div id="bmi-marker" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_10px_rgba(255,255,255,1)] transition-all duration-700 ease-out z-10" style="left: 0%;"></div>
+                    </div>
+                    
+                    <div class="flex justify-between text-xs text-textSecondary mt-2">
+                        <span>15</span>
+                        <span>18.5</span>
+                        <span>25</span>
+                        <span>30</span>
+                        <span>40+</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const btnMetric = document.getElementById('btn-metric');
+        const btnImperial = document.getElementById('btn-imperial');
+        const metricInputs = document.getElementById('metric-inputs');
+        const imperialInputs = document.getElementById('imperial-inputs');
+        
+        const calcBtn = document.getElementById('calc-btn');
+        const results = document.getElementById('results');
+        const bmiValue = document.getElementById('bmi-value');
+        const bmiCategory = document.getElementById('bmi-category');
+        const bmiMarker = document.getElementById('bmi-marker');
+        const topIndicator = document.getElementById('top-indicator');
+
+        let isMetric = true;
+
+        btnMetric.addEventListener('click', () => {
+            isMetric = true;
+            btnMetric.className = 'px-6 py-2 rounded-md bg-primary text-white font-medium transition';
+            btnImperial.className = 'px-6 py-2 rounded-md text-textSecondary hover:text-white font-medium transition';
+            metricInputs.classList.remove('hidden');
+            imperialInputs.classList.add('hidden');
+            results.classList.add('hidden');
+        });
+
+        btnImperial.addEventListener('click', () => {
+            isMetric = false;
+            btnImperial.className = 'px-6 py-2 rounded-md bg-primary text-white font-medium transition';
+            btnMetric.className = 'px-6 py-2 rounded-md text-textSecondary hover:text-white font-medium transition';
+            imperialInputs.classList.remove('hidden');
+            metricInputs.classList.add('hidden');
+            results.classList.add('hidden');
+        });
+
+        function calculateBMI() {
+            let bmi = 0;
+
+            if (isMetric) {
+                const height = parseFloat(document.getElementById('height-cm').value) / 100; // cm to m
+                const weight = parseFloat(document.getElementById('weight-kg').value);
+                
+                if (!height || !weight || height <= 0 || weight <= 0) {
+                    Toast.error('Please enter valid height and weight');
+                    return;
+                }
+                bmi = weight / (height * height);
+            } else {
+                const ft = parseFloat(document.getElementById('height-ft').value) || 0;
+                const inches = parseFloat(document.getElementById('height-in').value) || 0;
+                const weight = parseFloat(document.getElementById('weight-lbs').value);
+                
+                const totalInches = (ft * 12) + inches;
+                
+                if (totalInches <= 0 || !weight || weight <= 0) {
+                    Toast.error('Please enter valid height and weight');
+                    return;
+                }
+                bmi = 703 * (weight / (totalInches * totalInches));
+            }
+
+            displayResults(bmi);
+        }
+
+        function displayResults(bmi) {
+            results.classList.remove('hidden');
+            
+            // Format BMI
+            bmiValue.textContent = bmi.toFixed(1);
+
+            // Determine Category and Color
+            let category = '';
+            let colorClass = '';
+            
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                colorClass = 'text-blue-400';
+            } else if (bmi >= 18.5 && bmi < 25) {
+                category = 'Normal weight';
+                colorClass = 'text-success';
+            } else if (bmi >= 25 && bmi < 30) {
+                category = 'Overweight';
+                colorClass = 'text-yellow-500';
+            } else {
+                category = 'Obese';
+                colorClass = 'text-danger';
+            }
+
+            bmiCategory.textContent = category;
+            bmiCategory.className = `text-xl font-medium mb-8 ${colorClass}`;
+            bmiValue.className = `text-5xl font-bold mb-2 ${colorClass}`;
+
+            // Calculate marker position (15 to 40+ scale)
+            // Range: 15 to 40 is 25 units.
+            // 15 = 0%, 40 = 100%
+            let percent = ((bmi - 15) / 25) * 100;
+            if (percent < 0) percent = 0;
+            if (percent > 100) percent = 100;
+
+            // Animate marker
+            bmiMarker.style.left = '0%';
+            setTimeout(() => {
+                bmiMarker.style.left = `${percent}%`;
+            }, 100);
+        }
+
+        calcBtn.addEventListener('click', calculateBMI);
+        
+        // Enter key support
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') calculateBMI();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Compressor | Tooliix</title>
+    <meta name="description" content="Compress your images directly in the browser without losing quality. Support for JPG, PNG, and WebP.">
+    <meta name="keywords" content="image compressor, compress image online, reduce image size, compress jpg, compress png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-5xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Image Compressor</h1>
+            <p class="text-textSecondary">Reduce image file size instantly in your browser. 100% private, no server uploads.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-10">
+            
+            <div id="upload-area" class="border-2 border-dashed border-primary/50 hover:border-primary rounded-2xl p-10 text-center transition-all bg-primary/5 cursor-pointer flex flex-col items-center justify-center min-h-[300px]">
+                <div class="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center text-primary text-3xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Drag & Drop Image Here</h3>
+                <p class="text-textSecondary mb-6">Or click to browse files (JPG, PNG, WebP)</p>
+                <input type="file" id="file-input" class="hidden" accept="image/jpeg, image/png, image/webp">
+                <button class="bg-primary hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-xl transition-colors glowing-btn" onclick="document.getElementById('file-input').click()">Select Image</button>
+            </div>
+
+            <div id="editor-area" class="hidden space-y-8">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold">Compression Settings</h3>
+                    <button id="btn-reset" class="text-sm text-danger hover:text-red-400 transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> Start Over
+                    </button>
+                </div>
+
+                <div class="bg-background border border-borderLight rounded-xl p-6">
+                    <div class="flex justify-between mb-2">
+                        <label class="font-medium text-sm">Quality</label>
+                        <span id="quality-val" class="font-bold text-primary">80%</span>
+                    </div>
+                    <input type="range" id="quality-slider" min="0" max="100" value="80" class="w-full h-2 bg-card rounded-lg appearance-none cursor-pointer accent-primary mb-2">
+                    <p class="text-xs text-textSecondary text-right">Lower quality = Smaller file size</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Original -->
+                    <div class="bg-background border border-borderLight rounded-xl overflow-hidden flex flex-col">
+                        <div class="p-4 border-b border-borderLight flex justify-between items-center bg-card">
+                            <span class="font-medium">Original</span>
+                            <span id="original-size" class="text-sm font-mono bg-textSecondary/20 px-2 py-1 rounded text-textSecondary">0 KB</span>
+                        </div>
+                        <div class="p-4 flex-grow flex items-center justify-center bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAACVJREFUKFNjZCASMDKhuQxQxoSsAEQzwHQRhOEUQxhjRjZcEAYAZr8C2c18v5QAAAAASUVORK5CYII=')]">
+                            <img id="original-preview" class="max-w-full max-h-[300px] object-contain shadow-lg rounded" src="" alt="Original Preview">
+                        </div>
+                    </div>
+
+                    <!-- Compressed -->
+                    <div class="bg-background border border-borderLight rounded-xl overflow-hidden flex flex-col relative border-primary/30">
+                        <div class="p-4 border-b border-borderLight flex justify-between items-center bg-primary/10">
+                            <span class="font-medium text-primary">Compressed</span>
+                            <span id="compressed-size" class="text-sm font-mono bg-success/20 px-2 py-1 rounded text-success font-bold">0 KB</span>
+                        </div>
+                        <div class="p-4 flex-grow flex items-center justify-center bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAACVJREFUKFNjZCASMDKhuQxQxoSsAEQzwHQRhOEUQxhjRjZcEAYAZr8C2c18v5QAAAAASUVORK5CYII=')]">
+                            <img id="compressed-preview" class="max-w-full max-h-[300px] object-contain shadow-lg rounded" src="" alt="Compressed Preview">
+                        </div>
+                        <div class="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10 hidden" id="loading-overlay">
+                            <div class="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center mt-6">
+                    <button id="btn-download" class="bg-success hover:bg-emerald-600 text-white font-medium py-4 px-10 rounded-xl transition-colors text-lg flex items-center gap-3 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.5)]">
+                        <i class="fa-solid fa-download"></i> Download Compressed Image
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ad-placeholder">TOOL_MIDDLE_AD</div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const editorArea = document.getElementById('editor-area');
+        const btnReset = document.getElementById('btn-reset');
+        
+        const qualitySlider = document.getElementById('quality-slider');
+        const qualityVal = document.getElementById('quality-val');
+        
+        const originalPreview = document.getElementById('original-preview');
+        const compressedPreview = document.getElementById('compressed-preview');
+        const originalSize = document.getElementById('original-size');
+        const compressedSize = document.getElementById('compressed-size');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const btnDownload = document.getElementById('btn-download');
+
+        let originalFile = null;
+        let originalImageObj = new Image();
+        let compressedDataUrl = null;
+        let compressTimeout = null;
+
+        const supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+        // Drag and drop handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.classList.add('border-primary', 'bg-primary/10');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.classList.remove('border-primary', 'bg-primary/10');
+            }, false);
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        function formatBytes(bytes, decimals = 2) {
+            if (!+bytes) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+        }
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            const file = files[0];
+            
+            if (!supportedTypes.includes(file.type)) {
+                Toast.error('Unsupported file format. Please upload JPG, PNG, or WebP.');
+                return;
+            }
+
+            originalFile = file;
+            originalSize.textContent = formatBytes(file.size);
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                originalImageObj.onload = () => {
+                    originalPreview.src = e.target.result;
+                    uploadArea.classList.add('hidden');
+                    editorArea.classList.remove('hidden');
+                    compressImage(); // Initial compression
+                }
+                originalImageObj.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function compressImage() {
+            loadingOverlay.classList.remove('hidden');
+            
+            // Allow UI to update loading state
+            setTimeout(() => {
+                const quality = parseInt(qualitySlider.value) / 100;
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+
+                canvas.width = originalImageObj.width;
+                canvas.height = originalImageObj.height;
+
+                // For PNG to avoid black background if converting to JPEG, fill with white (or keep transparent if saving as PNG)
+                if (originalFile.type === 'image/jpeg') {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+                
+                ctx.drawImage(originalImageObj, 0, 0);
+
+                // If PNG, converting to WebP for better compression in browser, otherwise keep original type
+                const outType = originalFile.type === 'image/png' ? 'image/webp' : originalFile.type;
+                
+                compressedDataUrl = canvas.toDataURL(outType, quality);
+                
+                compressedPreview.src = compressedDataUrl;
+                
+                // Calculate size of base64 string
+                const head = 'data:' + outType + ';base64,';
+                const sizeInBytes = Math.round((compressedDataUrl.length - head.length) * 3 / 4);
+                
+                compressedSize.textContent = formatBytes(sizeInBytes);
+
+                // Show percentage saved
+                if (sizeInBytes < originalFile.size) {
+                    const saved = ((originalFile.size - sizeInBytes) / originalFile.size * 100).toFixed(1);
+                    compressedSize.innerHTML = `${formatBytes(sizeInBytes)} <span class="text-xs bg-success text-white px-1 rounded ml-1">-${saved}%</span>`;
+                } else {
+                    compressedSize.textContent = formatBytes(sizeInBytes);
+                }
+
+                loadingOverlay.classList.add('hidden');
+                Toast.success('Image compressed');
+            }, 50);
+        }
+
+        qualitySlider.addEventListener('input', (e) => {
+            qualityVal.textContent = `${e.target.value}%`;
+            
+            // Debounce compression while sliding
+            clearTimeout(compressTimeout);
+            compressTimeout = setTimeout(() => {
+                compressImage();
+            }, 300);
+        });
+
+        btnReset.addEventListener('click', () => {
+            originalFile = null;
+            fileInput.value = '';
+            editorArea.classList.add('hidden');
+            uploadArea.classList.remove('hidden');
+        });
+
+        btnDownload.addEventListener('click', () => {
+            if (!compressedDataUrl) return;
+            
+            const link = document.createElement('a');
+            
+            // Determine extension based on output type
+            let ext = originalFile.name.split('.').pop();
+            if (originalFile.type === 'image/png') ext = 'webp'; // Since we converted to webp
+
+            link.download = `tooliix-compressed-${originalFile.name.replace(/\.[^/.]+$/, "")}.${ext}`;
+            link.href = compressedDataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            Toast.success('Download started');
+        });
+    </script>
+</body>
+</html>

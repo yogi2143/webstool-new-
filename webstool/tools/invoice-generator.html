@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-adsense-account" content="ca-pub-5226955709983183">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Invoice Generator | Tooliix</title>
+    <meta name="description" content="Create professional invoices instantly for free. Add your logo, calculate taxes, and download as PDF.">
+    <meta name="keywords" content="invoice generator, free invoice maker, create invoice online, pdf invoice">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#06B6D4', background: '#0F172A', card: '#111827', textPrimary: '#F8FAFC', textSecondary: '#94A3B8', success: '#10B981', danger: '#EF4444', borderLight: 'rgba(255,255,255,0.08)' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Load html2canvas and jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="icon" type="image/png" href="../logo.png">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N5QKWZNHZN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-N5QKWZNHZN');
+    </script>
+</head>
+<body class="bg-background text-textPrimary flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-borderLight bg-card/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="../index.html" class="flex items-center gap-2">
+                        <img src="../logo.png" alt="Tooliix Logo" class="w-8 h-8 object-contain">
+                        <span class="font-bold text-xl tracking-tight">Tooliix</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="../index.html#tools" class="text-textSecondary hover:text-white transition">All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-5xl mx-auto px-4 py-12 w-full">
+        <div class="text-center mb-10 hidden print:block" id="print-header">
+            <h1 class="text-3xl font-bold mb-2">Invoice</h1>
+        </div>
+        <div class="text-center mb-10 print:hidden">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Invoice Generator</h1>
+            <p class="text-textSecondary">Create a professional invoice and download it as a PDF.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-0 md:p-8 mb-10 bg-white text-black print:shadow-none print:bg-white" id="invoice-container">
+            <!-- Invoice Paper UI -->
+            <div class="bg-white text-gray-800 p-8 md:p-12 w-full mx-auto" id="invoice-content">
+                
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row justify-between border-b-2 border-gray-200 pb-8 mb-8 gap-8">
+                    <div class="flex-1 space-y-2 md:space-y-4">
+                        <input type="text" id="company-name" placeholder="Your Company Name" class="text-3xl font-bold text-gray-900 w-full focus:outline-none focus:border-b border-blue-500 placeholder-gray-300 bg-transparent break-words">
+                        <textarea id="company-details" rows="3" placeholder="Your Name&#10;Your Address&#10;City, State, ZIP&#10;Email / Phone" class="w-full text-gray-600 focus:outline-none focus:border-blue-500 resize-none bg-transparent border border-transparent hover:border-gray-200 rounded p-1 mb-1"></textarea>
+                        <input type="text" id="company-gst" placeholder="GSTIN (Optional)" class="w-full text-gray-600 focus:outline-none bg-transparent border border-transparent hover:border-gray-200 rounded p-1 font-medium text-sm block uppercase">
+                    </div>
+                    <div class="flex-1 md:text-right space-y-4">
+                        <h2 class="text-4xl font-black text-gray-300 uppercase tracking-widest">INVOICE</h2>
+                        <div class="grid grid-cols-2 gap-2 mt-4 max-w-[300px] ml-auto">
+                            <label class="text-sm font-bold text-gray-500 pt-2">Invoice No:</label>
+                            <input type="text" id="invoice-no" value="INV-001" class="text-right border border-gray-200 rounded p-2 focus:outline-none focus:border-blue-500 font-medium">
+                            
+                            <label class="text-sm font-bold text-gray-500 pt-2">Date:</label>
+                            <input type="date" id="invoice-date" class="text-right border border-gray-200 rounded p-2 focus:outline-none focus:border-blue-500 font-medium">
+                            
+                            <label class="text-sm font-bold text-gray-500 pt-2">Due Date:</label>
+                            <input type="date" id="due-date" class="text-right border border-gray-200 rounded p-2 focus:outline-none focus:border-blue-500 font-medium">
+                            
+                            <label class="text-sm font-bold text-gray-500 pt-2">Currency:</label>
+                            <select id="currency-selector" class="text-right border border-gray-200 rounded p-2 focus:outline-none focus:border-blue-500 font-medium bg-transparent print:appearance-none print:border-none print:p-0">
+                                <option value="$">USD ($)</option>
+                                <option value="€">EUR (€)</option>
+                                <option value="£">GBP (£)</option>
+                                <option value="₹">INR (₹)</option>
+                                <option value="¥">JPY (¥)</option>
+                                <option value="A$">AUD (A$)</option>
+                                <option value="C$">CAD (C$)</option>
+                                <option value="Fr">CHF (Fr)</option>
+                                <option value="¥">CNY (¥)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bill To -->
+                <div class="mb-8">
+                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">Bill To:</h3>
+                    <div class="max-w-sm">
+                        <input type="text" id="client-name" placeholder="Client Company / Name" class="text-xl font-bold text-gray-900 w-full focus:outline-none focus:border-b border-blue-500 placeholder-gray-300 mb-2 bg-transparent break-words">
+                        <textarea id="client-details" rows="3" placeholder="Client Address&#10;City, State, ZIP&#10;Client Email" class="w-full text-gray-600 focus:outline-none focus:border-blue-500 resize-none bg-transparent border border-transparent hover:border-gray-200 rounded p-1 mb-1"></textarea>
+                        <input type="text" id="client-gst" placeholder="GSTIN (Optional)" class="w-full text-gray-600 focus:outline-none bg-transparent border border-transparent hover:border-gray-200 rounded p-1 font-medium text-sm block uppercase">
+                    </div>
+                </div>
+
+                <!-- Items Table -->
+                <div class="w-full mb-8 overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[600px]">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700">
+                                <th class="p-3 font-bold w-1/2">Item Description</th>
+                                <th class="p-3 font-bold text-center w-24">Qty</th>
+                                <th class="p-3 font-bold text-right w-32">Price (<span class="currency-symbol">$</span>)</th>
+                                <th class="p-3 font-bold text-right w-32">Amount</th>
+                                <th class="p-3 w-10 print:hidden"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="items-body">
+                            <!-- Items injected here -->
+                        </tbody>
+                    </table>
+                    <button id="add-item-btn" class="mt-4 text-blue-600 font-medium hover:text-blue-800 transition flex items-center gap-1 print:hidden">
+                        <i class="fa-solid fa-plus-circle"></i> Add Line Item
+                    </button>
+                </div>
+
+                <!-- Totals -->
+                <div class="flex flex-col md:flex-row justify-end mb-10">
+                    <div class="w-full md:w-1/3">
+                        <div class="flex justify-between py-2 border-b border-gray-200">
+                            <span class="font-bold text-gray-600">Subtotal:</span>
+                            <span class="font-medium" id="subtotal">$0.00</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-gray-200 items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-gray-600">Tax</span>
+                                <div class="flex items-center border border-gray-300 rounded px-1 w-16 print:border-none">
+                                    <input type="number" id="tax-rate" value="0" min="0" class="w-full text-right focus:outline-none bg-transparent">
+                                    <span class="text-sm">%</span>
+                                </div>
+                            </div>
+                            <span class="font-medium" id="tax-amount">$0.00</span>
+                        </div>
+                        <div class="flex justify-between py-4 bg-gray-50 px-4 mt-2 rounded">
+                            <span class="font-bold text-xl text-gray-900">Total:</span>
+                            <span class="font-bold text-xl text-blue-600" id="total">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="border-t-2 border-gray-200 pt-8">
+                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">Notes & Terms</h3>
+                    <textarea id="notes" rows="2" placeholder="Thank you for your business. Payment is due within 30 days." class="w-full text-gray-600 text-sm focus:outline-none bg-transparent border border-transparent hover:border-gray-200 rounded p-2 resize-none"></textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="flex justify-center mt-6 print:hidden">
+            <button id="btn-download" class="bg-success hover:bg-emerald-600 text-white font-medium py-4 px-10 rounded-xl transition-colors text-lg flex items-center gap-3 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.5)]">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="bg-card border-t border-borderLight pt-8 pb-8 mt-auto print:hidden">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-textSecondary text-sm">
+            <p>&copy; 2026 Tooliix. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // Set today's date default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('invoice-date').value = today;
+
+        const itemsBody = document.getElementById('items-body');
+        const addItemBtn = document.getElementById('add-item-btn');
+        const taxRateInput = document.getElementById('tax-rate');
+        const subtotalEl = document.getElementById('subtotal');
+        const taxAmountEl = document.getElementById('tax-amount');
+        const totalEl = document.getElementById('total');
+        const btnDownload = document.getElementById('btn-download');
+        const currencySelector = document.getElementById('currency-selector');
+
+        let itemCount = 0;
+        let currentCurrency = '$';
+
+        currencySelector.addEventListener('change', (e) => {
+            currentCurrency = e.target.value;
+            document.querySelectorAll('.currency-symbol').forEach(el => {
+                el.textContent = currentCurrency;
+            });
+            calculateTotals(); // Re-render totals with new currency
+            
+            // Re-render row amounts
+            document.querySelectorAll('.item-amount').forEach(el => {
+                const amount = el.getAttribute('data-value');
+                el.textContent = formatMoney(amount);
+            });
+        });
+
+        function formatMoney(amount) {
+            return currentCurrency + parseFloat(amount).toFixed(2);
+        }
+
+        function calculateTotals() {
+            let subtotal = 0;
+            const amounts = document.querySelectorAll('.item-amount');
+            
+            amounts.forEach(el => {
+                subtotal += parseFloat(el.getAttribute('data-value')) || 0;
+            });
+
+            const taxRate = parseFloat(taxRateInput.value) || 0;
+            const taxAmount = subtotal * (taxRate / 100);
+            const total = subtotal + taxAmount;
+
+            subtotalEl.textContent = formatMoney(subtotal);
+            taxAmountEl.textContent = formatMoney(taxAmount);
+            totalEl.textContent = formatMoney(total);
+        }
+
+        function updateRowAmount(rowId) {
+            const row = document.getElementById(`row-${rowId}`);
+            if(!row) return;
+
+            const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+            let price = parseFloat(row.querySelector('.item-price').value) || 0;
+            
+            if (qty < 0) row.querySelector('.item-qty').value = 0;
+            if (price < 0) row.querySelector('.item-price').value = 0;
+
+            const amount = Math.max(0, qty) * Math.max(0, price);
+            const amountEl = row.querySelector('.item-amount');
+            
+            amountEl.textContent = formatMoney(amount);
+            amountEl.setAttribute('data-value', amount);
+
+            calculateTotals();
+        }
+
+        function addItem() {
+            itemCount++;
+            const id = itemCount;
+            
+            const tr = document.createElement('tr');
+            tr.id = `row-${id}`;
+            tr.className = 'border-b border-gray-100 hover:bg-gray-50 transition';
+            
+            tr.innerHTML = `
+                <td class="p-3">
+                    <input type="text" placeholder="Description of service or product..." class="w-full bg-transparent focus:outline-none border border-transparent hover:border-gray-200 rounded p-1 font-medium text-gray-800">
+                </td>
+                <td class="p-3">
+                    <input type="number" min="1" value="1" class="item-qty w-full text-center bg-transparent focus:outline-none border border-gray-200 rounded p-1" oninput="updateRowAmount(${id})">
+                </td>
+                <td class="p-3">
+                    <div class="flex items-center">
+                        <span class="text-gray-500 currency-symbol">${currentCurrency}</span>
+                        <input type="number" min="0" step="0.01" value="0.00" class="item-price w-full text-right bg-transparent focus:outline-none border border-transparent hover:border-gray-200 rounded p-1" oninput="updateRowAmount(${id})">
+                    </div>
+                </td>
+                <td class="p-3 text-right font-medium text-gray-800 item-amount" data-value="0">
+                    $0.00
+                </td>
+                <td class="p-3 text-center print:hidden">
+                    <button onclick="removeItem(${id})" class="text-red-400 hover:text-red-600 transition" title="Remove Item">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </td>
+            `;
+            
+            itemsBody.appendChild(tr);
+            updateRowAmount(id);
+        }
+
+        window.removeItem = function(id) {
+            const row = document.getElementById(`row-${id}`);
+            if (row) {
+                row.remove();
+                calculateTotals();
+            }
+        };
+
+        window.updateRowAmount = updateRowAmount;
+
+        addItemBtn.addEventListener('click', addItem);
+        taxRateInput.addEventListener('input', calculateTotals);
+
+        // Download logic
+        btnDownload.addEventListener('click', async () => {
+            const originalText = btnDownload.innerHTML;
+            btnDownload.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating PDF...';
+            btnDownload.disabled = true;
+
+            try {
+                // Ensure inputs are reflected visually for print/canvas
+                document.querySelectorAll('input, textarea').forEach(el => {
+                    if (el.tagName === 'INPUT') {
+                        el.setAttribute('value', el.value);
+                    } else if (el.tagName === 'TEXTAREA') {
+                        el.textContent = el.value;
+                    }
+                });
+
+                const invoiceContent = document.getElementById('invoice-content');
+                
+                // Add a specific class to handle styling during capture
+                invoiceContent.classList.add('pdf-capture-mode');
+
+                const canvas = await html2canvas(invoiceContent, {
+                    scale: 2, // High resolution
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    windowWidth: 1200
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                
+                const { jsPDF } = window.jspdf;
+                // A4 size: 210 x 297 mm
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                
+                const invNo = document.getElementById('invoice-no').value || 'invoice';
+                pdf.save(`Tooliix_${invNo}.pdf`);
+                
+                Toast.success('Invoice downloaded successfully!');
+                
+                // Remove capture mode class
+                invoiceContent.classList.remove('pdf-capture-mode');
+
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                Toast.error('Failed to generate PDF. Please try again.');
+            } finally {
+                btnDownload.innerHTML = originalText;
+                btnDownload.disabled = false;
+            }
+        });
+
+        // Add CSS for PDF capture mode
+        const style = document.createElement('style');
+        style.innerHTML = `
+            .pdf-capture-mode input, .pdf-capture-mode textarea {
+                border-color: transparent !important;
+                background: transparent !important;
+                resize: none !important;
+            }
+            .pdf-capture-mode .print\\:hidden {
+                display: none !important;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize with one item
+        addItem();
+    </script>
+</body>
+</html>
